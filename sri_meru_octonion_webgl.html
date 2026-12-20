@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sri Meru × 8D Octonion Manifold — HhWolfling Observatory</title>
+  <style>
+    :root {
+      --void: #05050a;
+      --panel: rgba(5, 5, 10, 0.90);
+      --border: rgba(0, 255, 191, 0.34);
+      --viridian: #00ffbf;
+      --green-pop: #00ff88;
+      --spectrum: #d400ff;
+      --gold: #ffae00;
+      --mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--void);
+      color: var(--viridian);
+      font-family: var(--mono);
+    }
+
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    #toggle-hud-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 20;
+      background: var(--panel);
+      border: 1px solid rgba(212, 0, 255, 0.55);
+      color: var(--viridian);
+      text-shadow: 0 0 8px rgba(0, 255, 191, 0.45);
+      font-family: inherit;
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: all 0.18s ease;
+    }
+
+    #toggle-hud-btn:hover {
+      background: rgba(212, 0, 255, 0.22);
+      box-shadow: 0 0 14px rgba(212, 0, 255, 0.40);
+    }
+
+    #hud {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      width: min(350px, calc(100vw - 40px));
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 0 28px rgba(0, 0, 0, 0.78), 0 0 22px rgba(0, 255, 191, 0.12);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 10;
+    }
+
+    #hud.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-16px);
+    }
+
+    .hud-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(212, 0, 255, 0.30);
+    }
+
+    .hud-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--viridian);
+      text-shadow: 0 0 10px rgba(0, 255, 191, 0.45);
+    }
+
+    .hud-tag {
+      font-size: 10px;
+      color: var(--spectrum);
+      text-shadow: 0 0 8px rgba(212, 0, 255, 0.40);
+    }
+
+    .control-group {
+      margin-bottom: 12px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--viridian);
+      text-shadow: 0 0 6px rgba(0, 255, 191, 0.28);
+      margin-bottom: 5px;
+    }
+
+    .control-label span:last-child {
+      color: var(--green-pop);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(90deg, rgba(212, 0, 255, 0.35), rgba(212, 0, 255, 0.85));
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--spectrum);
+      border: 1px solid #ffffff;
+      box-shadow: 0 0 10px var(--spectrum);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--spectrum);
+      border: 1px solid #ffffff;
+      box-shadow: 0 0 10px var(--spectrum);
+      cursor: pointer;
+    }
+
+    select {
+      width: 100%;
+      background: rgba(12, 10, 24, 0.96);
+      color: var(--viridian);
+      border: 1px solid rgba(212, 0, 255, 0.55);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 11px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    button {
+      background: rgba(212, 0, 255, 0.10);
+      border: 1px solid rgba(212, 0, 255, 0.50);
+      color: var(--viridian);
+      font-family: inherit;
+      font-size: 10px;
+      padding: 7px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    button:hover {
+      background: rgba(212, 0, 255, 0.25);
+      box-shadow: 0 0 12px rgba(212, 0, 255, 0.35);
+    }
+
+    button.active {
+      background: rgba(212, 0, 255, 0.34);
+      border-color: var(--spectrum);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(212, 0, 255, 0.50);
+    }
+
+    button.gold-btn {
+      border-color: rgba(255, 174, 0, 0.55);
+      color: var(--gold);
+      background: rgba(255, 174, 0, 0.08);
+    }
+
+    button.gold-btn:hover {
+      background: rgba(255, 174, 0, 0.22);
+      box-shadow: 0 0 12px rgba(255, 174, 0, 0.30);
+    }
+
+    .hint-bar {
+      margin-top: 11px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 9.5px;
+      color: rgba(0, 255, 191, 0.72);
+      line-height: 1.5;
+    }
+
+    #status-pill {
+      display: none;
+      position: fixed;
+      bottom: 64px;
+      right: 16px;
+      z-index: 25;
+      background: rgba(212, 0, 255, 0.90);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+    }
+
+    /* Floating Engine Switcher Pill */
+    .engine-pill {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 6px;
+      background: var(--panel);
+      border: 1px solid rgba(212, 0, 255, 0.45);
+      border-radius: 999px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75);
+      transition: opacity 0.2s ease;
+    }
+
+    .engine-pill a {
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--viridian);
+      padding: 5px 10px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .engine-pill a:hover {
+      color: #ffffff;
+      background: rgba(212, 0, 255, 0.22);
+    }
+
+    .engine-pill a.active {
+      color: #ffffff;
+      background: rgba(212, 0, 255, 0.36);
+      border: 1px solid var(--spectrum);
+      box-shadow: 0 0 12px rgba(212, 0, 255, 0.45);
+    }
+
+    #error-box {
+      display: none;
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      right: 20px;
+      background: rgba(40, 0, 15, 0.95);
+      border: 1px solid var(--spectrum);
+      color: #ffb3d9;
+      padding: 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      white-space: pre-wrap;
+      z-index: 99;
+    }
+
+    @media (max-width: 900px) {
+      .engine-pill {
+        left: 16px;
+        right: 16px;
+        justify-content: center;
+        border-radius: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="glcanvas"></canvas>
+  <button id="toggle-hud-btn" type="button" title="Press H to toggle HUD">HUD [H]</button>
+  <div id="status-pill"></div>
+
+  <nav class="engine-pill" id="enginePill" aria-label="Engine Switcher">
+    <a href="./index.html">Portal</a>
+    <a href="./prime_torus_webgl.html">T² Torus</a>
+    <a href="./octonionic_shader_webgl.html">8D Octonion</a>
+    <a class="active" href="./sri_meru_octonion_webgl.html">Sri Meru</a>
+    <a href="./kuramoto_sisterbrood_webgl.html">Kuramoto</a>
+  </nav>
+
+  <div id="hud">
+    <div class="hud-header">
+      <span class="hud-title">Sri Meru × 8D Octonion</span>
+      <span class="hud-tag">Φ = [H, C] ≠ 0</span>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>u_p · Shiva Prime Brood</span>
+        <span id="val-p">13</span>
+      </div>
+      <input type="range" id="slider-p" min="1" max="31" step="1" value="13" />
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>u_q · Shakti Prime Brood</span>
+        <span id="val-q">17</span>
+      </div>
+      <input type="range" id="slider-q" min="1" max="37" step="1" value="17" />
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>u_τ · Fano Associator Tension</span>
+        <span id="val-tau">0.65</span>
+      </div>
+      <input type="range" id="slider-tau" min="0.00" max="1.00" step="0.01" value="0.65" />
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>Color Palette</span>
+      </div>
+      <select id="palette-select">
+        <option value="prismatic">Prismatic Bleed (11-Stop Vivid)</option>
+        <option value="rose">Vivid Rose Spectrum (Rose / Magenta)</option>
+        <option value="cyber">Cyber-Esoteric (Viridian / #D400FF / Gold)</option>
+        <option value="frost">Cosmic Frost (Blue / Lavender / Teal)</option>
+        <option value="hadal">Hadal Bioluminescence (Teal / Chartreuse)</option>
+      </select>
+    </div>
+
+    <div class="btn-row">
+      <button id="btn-view" type="button">Top-Down Chakra</button>
+      <button id="btn-audio" type="button">Audio: 13:17 Off</button>
+    </div>
+
+    <div class="btn-row">
+      <button id="btn-orbit" class="active" type="button">Auto-Orbit [C]</button>
+      <button id="btn-reset" type="button">Reset View </button>
+    </div>
+
+    <div class="btn-row">
+      <button id="btn-4k" class="gold-btn" type="button">Save 4K PNG [S]</button>
+      <button id="btn-rec" class="gold-btn" type="button">Record 5s [R]</button>
+    </div>
+
+    <div class="hint-bar">
+      Drag: Orbit · Scroll: Zoom<br />
+      [H] HUD · [C] Orbit · [S] 4K PNG · [R] 5s Loop ·  Reset
+    </div>
+  </div>
+
+  <div id="error-box"></div>
+
+  <script id="vs" type="x-shader/x-vertex">
+    attribute vec2 a_position;
+    void main() {
+      gl_Position = vec4(a_position, 0.0, 1.0);
+    }
+  </script>
+
+  <script id="fs" type="x-shader/x-fragment">
+    #ifdef GL_ES
+    precision highp float;
+    #endif
+
+    uniform vec2  u_resolution;
+    uniform float u_time;
+    uniform float u_p;
+    uniform float u_q;
+    uniform float u_tau;
+    uniform vec2  u_orbit;
+    uniform float u_zoom;
+    uniform float u_center_x;
+
+    uniform float u_prismatic;
+    uniform vec3  u_bg;
+    uniform vec3  u_col1;
+    uniform vec3  u_col2;
+    uniform vec3  u_col3;
+
+    const float PI = 3.14159265359;
+
+    mat2 rot2D(float a) {
+      float s = sin(a);
+      float c = cos(a);
+      return mat2(c, -s, s, c);
+    }
+
+    vec3 prismatic11(float t) {
+      float x = fract(t) * 11.0;
+      int i = int(floor(x));
+      float f = fract(x);
+      vec3 c0  = vec3(0.600, 0.639, 1.000); // #99A3FF Vivid Blue
+      vec3 c1  = vec3(0.000, 0.753, 1.000); // #00C0FF Vivid Cyan
+      vec3 c2  = vec3(0.000, 1.000, 1.000); // #00FFFF Vivid Teal
+      vec3 c3  = vec3(0.000, 1.000, 0.749); // #00FFBF Vivid Viridian
+      vec3 c4  = vec3(0.000, 1.000, 0.000); // #00FF00 Vivid Green
+      vec3 c5  = vec3(0.502, 1.000, 0.000); // #80FF00 Vivid Chartreuse
+      vec3 c6  = vec3(1.000, 0.682, 0.000); // #FFAE00 Vivid Gold
+      vec3 c7  = vec3(1.000, 0.000, 0.502); // #FF0080 Vivid Rose
+      vec3 c8  = vec3(1.000, 0.000, 0.753); // #FF00C0 Vivid Magenta
+      vec3 c9  = vec3(0.831, 0.000, 1.000); // #D400FF Vivid Spectrum
+      vec3 c10 = vec3(0.769, 0.541, 1.000); // #C48AFF Soft Lavender
+      if (i == 0) return mix(c0, c1, f);
+      if (i == 1) return mix(c1, c2, f);
+      if (i == 2) return mix(c2, c3, f);
+      if (i == 3) return mix(c3, c4, f);
+      if (i == 4) return mix(c4, c5, f);
+      if (i == 5) return mix(c5, c6, f);
+      if (i == 6) return mix(c6, c7, f);
+      if (i == 7) return mix(c7, c8, f);
+      if (i == 8) return mix(c8, c9, f);
+      if (i == 9) return mix(c9, c10, f);
+      return mix(c10, c0, f);
+    }
+
+    float sdEquilateralTriangle(vec2 p, float r) {
+      const float k = sqrt(3.0);
+      p.x = abs(p.x) - r;
+      p.y = p.y + r / k;
+      if (p.x + k * p.y > 0.0) {
+        p = vec2(p.x - k * p.y, -k * p.x - p.y) / 2.0;
+      }
+      p.x -= clamp(p.x, -2.0 * r, 0.0);
+      return -length(p) * sign(p.y);
+    }
+
+    float sdBox2D(vec2 p, vec2 b) {
+      vec2 d = abs(p) - b;
+      return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+    }
+
+    vec4 sriMeruOctonionField(vec3 pos) {
+      float pFreq = (u_p > 0.0) ? u_p : 13.0;
+      float qFreq = (u_q > 0.0) ? u_q : 17.0;
+      float coupling = clamp(u_tau, 0.0, 1.0);
+
+      // Non-commutative 3D imaginary octonion bracket Phi = [H, C] = 2 * (H x C)
+      vec3 H_vec = vec3(
+        sin(u_time * 1.6180339 + pFreq * 0.13),
+        cos(u_time * 1.0000000 + pFreq * 0.17),
+        sin(u_time * 0.6180339 - pFreq * 0.11)
+      );
+      vec3 C_vec = vec3(
+        cos(u_time * 1.0000000 + qFreq * 0.17),
+        sin(u_time * 1.6180339 - qFreq * 0.13),
+        cos(u_time * 0.7861514 + qFreq * 0.19)
+      );
+      vec3 bracketHC = cross(H_vec, C_vec) - cross(C_vec, H_vec);
+      float commutatorPhi = dot(bracketHC, vec3(0.57735027)) * (0.35 + 0.65 * coupling);
+
+      vec3 p = pos;
+      p.yz *= rot2D(0.18 + 0.08 * sin(u_time * 0.25 + commutatorPhi * 0.4));
+      p.xz *= rot2D(u_time * 0.18 + commutatorPhi * 0.35);
+
+      float radial = length(p.xz);
+      float angle = atan(p.z, p.x);
+
+      // 8D Octonion Mapping: x0 (Bindu) + e1..e7 (7 concentric Sri Yantra circuits)
+      float x0 = length(p - vec3(0.0, 0.78, 0.0)) - 0.06;
+      float x1 = sdBox2D(p.xz, vec2(1.35)) * cos(u_time * 0.3);
+      float x2 = (radial - 1.12 + 0.04 * cos(16.0 * angle + u_time)) * 0.8;
+      float x3 = (radial - 0.94 + 0.04 * sin(8.0 * angle - u_time)) * 0.8;
+      float x4 = sdEquilateralTriangle(p.xz, 0.78);
+      float x5 = sdEquilateralTriangle(vec2(p.x, -p.z), 0.62);
+      float x6 = sdEquilateralTriangle(p.xz * rot2D(PI / 6.0), 0.46);
+      float x7 = sdEquilateralTriangle(vec2(p.x, -p.z) * rot2D(-PI / 6.0), 0.30);
+
+      float fano1 = (x1 * x2 - x3) + (x1 * x4 - x5);
+      float fano2 = (x1 * x7 - x6) + (x2 * x4 - x6);
+      float fano3 = (x2 * x5 - x7) + (x3 * x4 - x7);
+      float fano4 = (x3 * x6 - x5);
+      float fanoAssociator = (fano1 + fano2 + fano3 + fano4) * 0.08 * coupling;
+
+      // 4 Upward Shiva Layers
+      float shivaField = 1e5;
+      for (int i = 0; i < 4; i++) {
+        float fi = float(i);
+        float scale = 0.82 - fi * 0.16;
+        float elev = 0.12 + fi * 0.16;
+        vec2 q2 = p.xz * rot2D(fi * 0.08 + u_time * 0.05 * (fi + 1.0) + commutatorPhi * 0.08 * (fi + 1.0));
+        float triUp = abs(sdEquilateralTriangle(q2, scale)) - 0.012;
+        float slab = max(triUp, abs(p.y - elev) - 0.018);
+        shivaField = min(shivaField, slab);
+      }
+
+      // 5 Downward Shakti Layers
+      float shaktiField = 1e5;
+      for (int j = 0; j < 5; j++) {
+        float fj = float(j);
+        float scale = 0.88 - fj * 0.145;
+        float elev = 0.06 + fj * 0.155;
+        vec2 q2 = vec2(p.x, -p.z) * rot2D(-fj * 0.07 - u_time * 0.06 * (fj + 1.0) - commutatorPhi * 0.08 * (fj + 1.0));
+        float triDown = abs(sdEquilateralTriangle(q2, scale)) - 0.012;
+        float slab = max(triDown, abs(p.y - elev) - 0.018);
+        shaktiField = min(shaktiField, slab);
+      }
+
+      float bhupuraRing = max(abs(sdBox2D(p.xz, vec2(1.25))) - 0.015, abs(p.y) - 0.015);
+      float meruStructure = min(min(shivaField, shaktiField), min(bhupuraRing, x0));
+
+      float torusHarmonic = 0.012 * sin(pFreq * angle + qFreq * radial - u_time * 2.0 + commutatorPhi);
+      float d = meruStructure + torusHarmonic + fanoAssociator * 0.05;
+
+      float shivaGlow  = exp(-18.0 * max(shivaField, 0.0));
+      float shaktiGlow = exp(-18.0 * max(shaktiField, 0.0));
+      float binduGlow  = exp(-28.0 * max(x0, 0.0));
+
+      return vec4(d, shivaGlow, shaktiGlow, binduGlow);
+    }
+
+    void main() {
+      // Shift visual right (u_center_x = 0.64) when left HUD is open
+      vec2 uv = (gl_FragCoord.xy - vec2(u_center_x, 0.5) * u_resolution.xy) / u_resolution.y;
+
+      vec3 target = vec3(0.0, 0.35, 0.0);
+      float radius = 2.95 * u_zoom;
+      float yaw = u_orbit.x;
+      float pitch = clamp(u_orbit.y, -0.25, 1.54);
+
+      vec3 ro = target + vec3(
+        radius * cos(pitch) * sin(yaw),
+        radius * sin(pitch),
+        radius * cos(pitch) * cos(yaw)
+      );
+
+      vec3 fwd = normalize(target - ro);
+      vec3 worldUp = vec3(0.0, 1.0, 0.0001);
+      vec3 right = normalize(cross(fwd, worldUp));
+      vec3 up = cross(right, fwd);
+      vec3 rd = normalize(fwd + uv.x * right + uv.y * up);
+
+      float t = 0.0;
+      vec3 accumColor = vec3(0.0);
+
+      for (int i = 0; i < 72; i++) {
+        vec3 pos = ro + rd * t;
+        vec4 field = sriMeruOctonionField(pos);
+        float d = field.x;
+
+        float stepGlow = 0.028 / (1.0 + 35.0 * abs(d));
+        float ang = atan(pos.z, pos.x) * 0.15915494;
+
+        vec3 shivaCol;
+        vec3 shaktiCol;
+        if (u_prismatic > 0.5) {
+          shivaCol  = prismatic11(pos.y * 0.65 + ang + u_time * 0.08);
+          shaktiCol = prismatic11(pos.y * 0.65 - ang - u_time * 0.08 + 0.45);
+        } else {
+          float bleed = 0.5 + 0.5 * sin(pos.y * 4.5 + ang * 6.283 + u_time * 0.7);
+          shivaCol  = mix(u_col1, u_col2, bleed * 0.65);
+          shaktiCol = mix(u_col2, u_col1, bleed * 0.55);
+        }
+
+        accumColor += shivaCol  * field.y * stepGlow * 1.25;
+        accumColor += shaktiCol * field.z * stepGlow * 1.25;
+        accumColor += u_col3    * field.w * stepGlow * 1.95;
+
+        t += max(abs(d) * 0.45, 0.018);
+        if (t > 7.5) break;
+      }
+
+      float vignette = 1.0 - 0.28 * dot(uv, uv);
+      vec3 finalColor = u_bg + accumColor * vignette;
+      finalColor = 1.0 - exp(-finalColor * 1.35);
+
+      gl_FragColor = vec4(finalColor, 1.0);
+    }
+  </script>
+
+  <script>
+    const canvas = document.getElementById('glcanvas');
+    const gl = canvas.getContext('webgl', { preserveDrawingBuffer: true }) ||
+               canvas.getContext('experimental-webgl', { preserveDrawingBuffer: true });
+    const errorBox = document.getElementById('error-box');
+    const statusPill = document.getElementById('status-pill');
+    const enginePill = document.getElementById('enginePill');
+
+    function showError(msg) {
+      errorBox.style.display = 'block';
+      errorBox.textContent = msg;
+    }
+
+    if (!gl) {
+      showError('WebGL is not supported or disabled in this browser.');
+    }
+
+    function compileShader(type, source) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        const log = gl.getShaderInfoLog(shader);
+        gl.deleteShader(shader);
+        throw new Error('Shader compile error:\n' + log);
+      }
+      return shader;
+    }
+
+    let program;
+    try {
+      const vs = compileShader(gl.VERTEX_SHADER, document.getElementById('vs').textContent);
+      const fs = compileShader(gl.FRAGMENT_SHADER, document.getElementById('fs').textContent);
+      program = gl.createProgram();
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        throw new Error('Program link error:\n' + gl.getProgramInfoLog(program));
+      }
+      gl.useProgram(program);
+    } catch (err) {
+      showError(err.message);
+    }
+
+    const posBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+      gl.STATIC_DRAW
+    );
+
+    const aPos = gl.getAttribLocation(program, 'a_position');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    const uResolution = gl.getUniformLocation(program, 'u_resolution');
+    const uTime       = gl.getUniformLocation(program, 'u_time');
+    const uP          = gl.getUniformLocation(program, 'u_p');
+    const uQ          = gl.getUniformLocation(program, 'u_q');
+    const uTau        = gl.getUniformLocation(program, 'u_tau');
+    const uOrbit      = gl.getUniformLocation(program, 'u_orbit');
+    const uZoom       = gl.getUniformLocation(program, 'u_zoom');
+    const uCenterX    = gl.getUniformLocation(program, 'u_center_x');
+    const uPrismatic  = gl.getUniformLocation(program, 'u_prismatic');
+    const uBg         = gl.getUniformLocation(program, 'u_bg');
+    const uCol1       = gl.getUniformLocation(program, 'u_col1');
+    const uCol2       = gl.getUniformLocation(program, 'u_col2');
+    const uCol3       = gl.getUniformLocation(program, 'u_col3');
+
+    const PALETTES = {
+      prismatic: { prism: 1.0, bg: [0.0196, 0.0196, 0.0392], c1: [0.0, 1.0, 0.749],  c2: [0.831, 0.0, 1.0],   c3: [1.0, 0.682, 0.0] },
+      rose:      { prism: 0.0, bg: [0.0275, 0.0118, 0.0392], c1: [1.0, 0.0, 0.502],  c2: [0.831, 0.0, 1.0],   c3: [1.0, 0.682, 0.0] },
+      cyber:     { prism: 0.0, bg: [0.0196, 0.0196, 0.0392], c1: [0.0, 1.0, 0.749],  c2: [0.831, 0.0, 1.0],   c3: [1.0, 0.682, 0.0] },
+      frost:     { prism: 0.0, bg: [0.0196, 0.0196, 0.0392], c1: [0.60, 0.639, 1.0], c2: [0.769, 0.541, 1.0], c3: [0.0, 1.0, 1.0] },
+      hadal:     { prism: 0.0, bg: [0.0078, 0.0235, 0.0510], c1: [0.0, 1.0, 1.0],    c2: [0.502, 1.0, 0.0],   c3: [0.60, 0.639, 1.0] }
+    };
+
+    const state = {
+      p: 13.0,
+      q: 17.0,
+      tau: 0.65,
+      palette: 'prismatic',
+      yaw: 0.0,
+      pitch: 0.36,
+      targetPitch: 0.36,
+      zoom: 1.0,
+      topDown: false,
+      autoOrbit: true,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      elapsed: 0
+    };
+
+    const sliderP       = document.getElementById('slider-p');
+    const sliderQ       = document.getElementById('slider-q');
+    const sliderTau     = document.getElementById('slider-tau');
+    const valP          = document.getElementById('val-p');
+    const valQ          = document.getElementById('val-q');
+    const valTau        = document.getElementById('val-tau');
+    const paletteSelect = document.getElementById('palette-select');
+    const btnView       = document.getElementById('btn-view');
+    const btnAudio      = document.getElementById('btn-audio');
+    const btnOrbit      = document.getElementById('btn-orbit');
+    const btnReset      = document.getElementById('btn-reset');
+    const btn4K         = document.getElementById('btn-4k');
+    const btnRec        = document.getElementById('btn-rec');
+    const hud           = document.getElementById('hud');
+    const toggleHudBtn  = document.getElementById('toggle-hud-btn');
+
+    sliderP.addEventListener('input', (e) => {
+      state.p = parseFloat(e.target.value);
+      valP.textContent = state.p.toFixed(0);
+      updateAudio();
+    });
+
+    sliderQ.addEventListener('input', (e) => {
+      state.q = parseFloat(e.target.value);
+      valQ.textContent = state.q.toFixed(0);
+      updateAudio();
+    });
+
+    sliderTau.addEventListener('input', (e) => {
+      state.tau = parseFloat(e.target.value);
+      valTau.textContent = state.tau.toFixed(2);
+      updateAudio();
+    });
+
+    paletteSelect.addEventListener('change', (e) => {
+      state.palette = e.target.value;
+    });
+
+    btnView.addEventListener('click', () => {
+      state.topDown = !state.topDown;
+      state.targetPitch = state.topDown ? 1.52 : 0.36;
+      btnView.textContent = state.topDown ? '3D Meru Elevation' : 'Top-Down Chakra';
+      btnView.classList.toggle('active', state.topDown);
+    });
+
+    function toggleHUD() {
+      hud.classList.toggle('hidden');
+    }
+
+    function toggleAutoOrbit() {
+      state.autoOrbit = !state.autoOrbit;
+      btnOrbit.classList.toggle('active', state.autoOrbit);
+    }
+
+    function resetView() {
+      state.yaw = 0.0;
+      state.targetPitch = 0.36;
+      state.zoom = 1.0;
+      state.topDown = false;
+      btnView.textContent = 'Top-Down Chakra';
+      btnView.classList.remove('active');
+    }
+
+    toggleHudBtn.addEventListener('click', toggleHUD);
+    btnOrbit.addEventListener('click', toggleAutoOrbit);
+    btnReset.addEventListener('click', resetView);
+
+    canvas.addEventListener('pointerdown', (e) => {
+      state.dragging = true;
+      state.lastX = e.clientX;
+      state.lastY = e.clientY;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!state.dragging) return;
+      const dx = e.clientX - state.lastX;
+      const dy = e.clientY - state.lastY;
+      state.lastX = e.clientX;
+      state.lastY = e.clientY;
+      state.yaw -= dx * 0.0075;
+      state.targetPitch = Math.max(-0.22, Math.min(1.53, state.targetPitch + dy * 0.0065));
+      state.pitch = state.targetPitch;
+    });
+
+    window.addEventListener('pointerup', () => {
+      state.dragging = false;
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      state.zoom = Math.max(0.45, Math.min(2.4, state.zoom + e.deltaY * 0.0008));
+    }, { passive: false });
+
+    // Optional Web Audio 13:17 Prime Chorus Drone
+    let audioCtx = null;
+    let oscP = null;
+    let oscQ = null;
+    let filterNode = null;
+    let masterGain = null;
+    let audioRunning = false;
+
+    function initAudio() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+      oscP = audioCtx.createOscillator();
+      oscQ = audioCtx.createOscillator();
+      filterNode = audioCtx.createBiquadFilter();
+      masterGain = audioCtx.createGain();
+
+      oscP.type = 'sine';
+      oscQ.type = 'triangle';
+      filterNode.type = 'lowpass';
+      filterNode.Q.value = 4.0;
+      masterGain.gain.value = 0.0;
+
+      oscP.connect(filterNode);
+      oscQ.connect(filterNode);
+      filterNode.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+
+      oscP.start();
+      oscQ.start();
+      updateAudio();
+    }
+
+    function updateAudio() {
+      if (!audioRunning || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const baseHz = 110.0;
+      oscP.frequency.setTargetAtTime(baseHz * (state.p / 13.0), now, 0.06);
+      oscQ.frequency.setTargetAtTime(baseHz * (state.q / 13.0), now, 0.06);
+      filterNode.frequency.setTargetAtTime(240.0 + state.tau * 950.0, now, 0.08);
+      btnAudio.textContent = `Audio: ${state.p.toFixed(0)}:${state.q.toFixed(0)} On`;
+    }
+
+    btnAudio.addEventListener('click', async () => {
+      if (!audioCtx) initAudio();
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+      audioRunning = !audioRunning;
+      const now = audioCtx.currentTime;
+      if (audioRunning) {
+        masterGain.gain.setTargetAtTime(0.08, now, 0.15);
+        btnAudio.classList.add('active');
+        updateAudio();
+      } else {
+        masterGain.gain.setTargetAtTime(0.0, now, 0.12);
+        btnAudio.classList.remove('active');
+        btnAudio.textContent = `Audio: ${state.p.toFixed(0)}:${state.q.toFixed(0)} Off`;
+      }
+    });
+
+    function drawFrame(timeSec, w, h) {
+      const pal = PALETTES[state.palette];
+      const hudVisible = !hud.classList.contains('hidden');
+      const cx = (hudVisible && window.innerWidth > 900) ? 0.64 : 0.50;
+
+      gl.viewport(0, 0, w, h);
+      gl.uniform2f(uResolution, w, h);
+      gl.uniform1f(uTime, timeSec);
+      gl.uniform1f(uP, state.p);
+      gl.uniform1f(uQ, state.q);
+      gl.uniform1f(uTau, state.tau);
+      gl.uniform2f(uOrbit, state.yaw, state.pitch);
+      gl.uniform1f(uZoom, state.zoom);
+      gl.uniform1f(uCenterX, cx);
+      gl.uniform1f(uPrismatic, pal.prism);
+      gl.uniform3fv(uBg, pal.bg);
+      gl.uniform3fv(uCol1, pal.c1);
+      gl.uniform3fv(uCol2, pal.c2);
+      gl.uniform3fv(uCol3, pal.c3);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+
+    function save4KPNG() {
+      const prevW = canvas.width;
+      const prevH = canvas.height;
+      canvas.width = 3840;
+      canvas.height = 2160;
+      drawFrame(state.elapsed, 3840, 2160);
+
+      const link = document.createElement('a');
+      link.download = `sri_meru_4k_${state.p}_${state.q}_${state.palette}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+
+      canvas.width = prevW;
+      canvas.height = prevH;
+      gl.viewport(0, 0, prevW, prevH);
+    }
+
+    let isRecording = false;
+    function record5sLoop() {
+      if (isRecording || !canvas.captureStream) return;
+      isRecording = true;
+
+      const wasHidden = hud.classList.contains('hidden');
+      hud.classList.add('hidden');
+      toggleHudBtn.style.display = 'none';
+      if (enginePill) {
+        enginePill.style.opacity = '0';
+        enginePill.style.pointerEvents = 'none';
+      }
+      statusPill.style.display = 'block';
+      statusPill.textContent = 'RECORDING 5s LOOP...';
+
+      const stream = canvas.captureStream(30);
+      const chunks = [];
+      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `sri_meru_5s_${state.p}_${state.q}_${state.palette}.webm`;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        if (!wasHidden) hud.classList.remove('hidden');
+        toggleHudBtn.style.display = 'block';
+        if (enginePill) {
+          enginePill.style.opacity = '1';
+          enginePill.style.pointerEvents = 'auto';
+        }
+        statusPill.style.display = 'none';
+        isRecording = false;
+      };
+
+      recorder.start();
+      setTimeout(() => recorder.stop(), 5000);
+    }
+
+    btn4K.addEventListener('click', save4KPNG);
+    btnRec.addEventListener('click', record5sLoop);
+
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'h') toggleHUD();
+      else if (k === 'c') toggleAutoOrbit();
+      else if (k === 's') save4KPNG();
+      else if (k === 'r') record5sLoop();
+      else if (k === '0') resetView();
+    });
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = Math.floor(window.innerWidth * dpr);
+      const height = Math.floor(window.innerHeight * dpr);
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    const startTime = performance.now();
+    let lastTime = startTime;
+
+    function render(now) {
+      const dt = (now - lastTime) * 0.001;
+      lastTime = now;
+      state.elapsed = (now - startTime) * 0.001;
+
+      if (state.autoOrbit && !state.dragging) {
+        state.yaw += dt * 0.16;
+      }
+      state.pitch += (state.targetPitch - state.pitch) * 0.08;
+
+      drawFrame(state.elapsed, canvas.width, canvas.height);
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
