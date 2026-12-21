@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRIME TORUS MANIFOLD (T²) // HhWolfling × LyMora Observatory</title>
+  <style>
+    :root {
+      --bg: #05050a;
+      --panel: rgba(6, 7, 14, 0.88);
+      --border: rgba(0, 255, 191, 0.34);
+      --viridian: #00ffbf;
+      --green-pop: #00ff88;
+      --spectrum: #d400ff;
+      --gold: #ffae00;
+      --pink: #ff007f;
+      --muted: #a6b8d0;
+      --mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--viridian);
+      font-family: var(--mono);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    canvas {
+      display: block;
+    }
+
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    #toggle-hud-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 20;
+      background: var(--panel);
+      border: 1px solid rgba(212, 0, 255, 0.55);
+      color: var(--viridian);
+      text-shadow: 0 0 8px rgba(0, 255, 191, 0.45);
+      font-family: inherit;
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: all 0.18s ease;
+    }
+
+    #toggle-hud-btn:hover {
+      background: rgba(212, 0, 255, 0.22);
+      box-shadow: 0 0 14px rgba(212, 0, 255, 0.40);
+    }
+
+    .ui-panel {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 10;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 0 28px rgba(0, 0, 0, 0.80), 0 0 22px rgba(0, 255, 191, 0.12);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      width: min(344px, calc(100vw - 32px));
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .ui-panel::-webkit-scrollbar {
+      width: 5px;
+    }
+    .ui-panel::-webkit-scrollbar-thumb {
+      background: rgba(212, 0, 255, 0.4);
+      border-radius: 999px;
+    }
+
+    .ui-panel.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-16px);
+    }
+
+    h1 {
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      color: var(--viridian);
+      text-shadow: 0 0 10px rgba(0, 255, 191, 0.45);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      font-size: 9.5px;
+      color: var(--spectrum);
+      text-shadow: 0 0 8px rgba(212, 0, 255, 0.40);
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+
+    .control-group {
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--viridian);
+      text-shadow: 0 0 6px rgba(0, 255, 191, 0.25);
+      margin-bottom: 4px;
+    }
+
+    label span {
+      color: var(--green-pop);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(90deg, rgba(212, 0, 255, 0.35), rgba(212, 0, 255, 0.85));
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--spectrum);
+      border: 1px solid #ffffff;
+      box-shadow: 0 0 10px var(--spectrum);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--spectrum);
+      border: 1px solid #ffffff;
+      box-shadow: 0 0 10px var(--spectrum);
+      cursor: pointer;
+    }
+
+    select {
+      width: 100%;
+      background: rgba(12, 10, 24, 0.96);
+      color: var(--viridian);
+      border: 1px solid rgba(212, 0, 255, 0.55);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 10.5px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .hud-btn {
+      background: rgba(212, 0, 255, 0.10);
+      border: 1px solid rgba(212, 0, 255, 0.50);
+      color: var(--viridian);
+      font-family: inherit;
+      font-size: 9.5px;
+      padding: 6px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.18s ease;
+    }
+
+    .hud-btn:hover {
+      background: rgba(212, 0, 255, 0.25);
+      box-shadow: 0 0 12px rgba(212, 0, 255, 0.35);
+    }
+
+    .hud-btn.active {
+      background: rgba(212, 0, 255, 0.34);
+      border-color: var(--spectrum);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(212, 0, 255, 0.50);
+    }
+
+    .hud-btn.audio-btn {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border-color: var(--viridian);
+      background: rgba(0, 255, 191, 0.08);
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+
+    .hud-btn.audio-btn.active {
+      border-color: var(--pink);
+      color: var(--pink);
+      background: rgba(255, 0, 127, 0.20);
+      box-shadow: 0 0 14px rgba(255, 0, 127, 0.40);
+    }
+
+    .hud-btn.gold-btn {
+      border-color: rgba(255, 174, 0, 0.55);
+      color: var(--gold);
+      background: rgba(255, 174, 0, 0.08);
+    }
+
+    .hud-btn.gold-btn:hover {
+      background: rgba(255, 174, 0, 0.22);
+      box-shadow: 0 0 12px rgba(255, 174, 0, 0.30);
+    }
+
+    .telemetry {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+      font-size: 9.5px;
+      color: var(--viridian);
+      line-height: 1.55;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 3px 7px;
+      background: rgba(0, 255, 191, 0.12);
+      border: 1px solid var(--viridian);
+      border-radius: 4px;
+      color: var(--green-pop);
+      font-size: 9px;
+      margin-top: 6px;
+    }
+
+    .hint-bar {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 9px;
+      color: rgba(0, 255, 191, 0.72);
+      line-height: 1.45;
+    }
+
+    #status-pill {
+      display: none;
+      position: fixed;
+      bottom: 64px;
+      right: 16px;
+      z-index: 25;
+      background: rgba(212, 0, 255, 0.90);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+    }
+
+    .engine-pill {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 6px;
+      background: var(--panel);
+      border: 1px solid rgba(212, 0, 255, 0.45);
+      border-radius: 999px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75);
+      transition: opacity 0.2s ease;
+    }
+
+    .engine-pill a {
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--viridian);
+      padding: 5px 10px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .engine-pill a:hover {
+      color: #ffffff;
+      background: rgba(212, 0, 255, 0.22);
+    }
+
+    .engine-pill a.active {
+      color: #ffffff;
+      background: rgba(212, 0, 255, 0.36);
+      border: 1px solid var(--spectrum);
+      box-shadow: 0 0 12px rgba(212, 0, 255, 0.45);
+    }
+
+    @media (max-width: 900px) {
+      .engine-pill {
+        left: 16px;
+        right: 16px;
+        justify-content: center;
+        border-radius: 14px;
+      }
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <button id="toggle-hud-btn" type="button" title="Press H to toggle HUD">HUD [H]</button>
+  <div id="status-pill"></div>
+
+  <nav class="engine-pill" id="enginePill" aria-label="Engine Switcher">
+    <a href="./index.html">Portal</a>
+    <a class="active" href="./prime_torus_webgl.html">T² Torus</a>
+    <a href="./octonionic_shader_webgl.html">8D Octonion</a>
+    <a href="./sri_meru_octonion_webgl.html">Sri Meru</a>
+    <a href="./kuramoto_sisterbrood_webgl.html">Kuramoto</a>
+  </nav>
+
+  <div class="ui-panel" id="hud">
+    <h1>Prime Torus Manifold</h1>
+    <h2>Phase-Lock Winding Orbit (T²) · LyMora × HhWolfling</h2>
+
+    <button id="btn-audio" class="hud-btn audio-btn" type="button">🔊 INITIALIZE AUDIO SYNTHESIZER</button>
+
+    <div class="control-group">
+      <label>Prime Brood P (p) <span id="val-p">13</span></label>
+      <input type="range" id="slider-p" min="1" max="31" step="1" value="13" />
+    </div>
+
+    <div class="control-group">
+      <label>Prime Brood Q (q) <span id="val-q">17</span></label>
+      <input type="range" id="slider-q" min="1" max="37" step="1" value="17" />
+    </div>
+
+    <div class="control-group">
+      <label>Phase Velocity (τ) <span id="val-speed">1.0</span></label>
+      <input type="range" id="slider-speed" min="0" max="3.0" step="0.1" value="1.0" />
+    </div>
+
+    <div class="control-group">
+      <label>Knot Tube Radius (r) <span id="val-tube">0.032</span></label>
+      <input type="range" id="slider-tube" min="0.01" max="0.08" step="0.002" value="0.032" />
+    </div>
+
+    <div class="control-group">
+      <label>Color Palette</label>
+      <select id="palette-select">
+        <option value="rainbow">Magic Rainbow (8-Stop Vivid Spring)</option>
+        <option value="classic">Classic Observatory (Cyan / Magenta / Gold)</option>
+        <option value="bubblegum">Cosmic Bubblegum (Blue / Lavender / Cyan)</option>
+        <option value="frosting">Torus Frosting (Pastel Confection)</option>
+        <option value="hadal">Hadal Bioluminescence (Abyssal Pulse)</option>
+        <option value="mineral">Mineral Glow (365nm UV Lab)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label>Surface Finish</label>
+      <select id="finish-select">
+        <option value="candy">Sticky Candy + Trapped Air Bubbles</option>
+        <option value="glass">Classic Observatory Glass</option>
+        <option value="mineral">365nm Mineral Edge-Bleed</option>
+        <option value="pearl">Subtle Iridescent Pearl</option>
+      </select>
+    </div>
+
+    <div class="btn-row-3">
+      <button id="btn-shell" class="hud-btn active" type="button" title="Toggle Fresnel Glass Shell [G]">Shell [G]</button>
+      <button id="btn-reticle" class="hud-btn active" type="button" title="Toggle Equatorial Astrolabe">Reticle</button>
+      <button id="btn-stars" class="hud-btn active" type="button" title="Cycle Galactic Glitter">Stars: Subtle</button>
+    </div>
+
+    <div class="btn-row">
+      <button id="btn-orbit" class="hud-btn active" type="button">Auto-Orbit [C]</button>
+      <button id="btn-reset" class="hud-btn" type="button">Reset View [0]</button>
+    </div>
+
+    <div class="btn-row">
+      <button id="btn-4k" class="hud-btn gold-btn" type="button">Save 4K PNG [S]</button>
+      <button id="btn-rec" class="hud-btn gold-btn" type="button">Record 5s [R]</button>
+    </div>
+
+    <div class="telemetry">
+      <div>Winding Ratio: <span id="tele-ratio">13 / 17 (Prime Coprime)</span></div>
+      <div>Carrier Anchor: <span id="tele-freq-p">65.4 Hz</span> ⊗ <span id="tele-freq-q">65.4 Hz</span></div>
+      <div>Fundamental Group: π₁(T²) = ℤ ⊕ ℤ | Ω = 0</div>
+      <div class="status-badge" id="tele-coprime">STATE: COPRIME PHASE LOCK</div>
+    </div>
+
+    <div class="hint-bar">
+      Drag: Orbit · Scroll: Zoom<br />
+      [H] HUD · [G] Shell · [C] Orbit · [S] 4K PNG · [R] 5s Loop · [0] Reset
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PARAMETRIC PRIME TORUS KNOT CURVE
+    // =========================================================================
+    class PrimeTorusKnotCurve extends THREE.Curve {
+      constructor(p = 13, q = 17, R = 2.5, r = 0.9) {
+        super();
+        this.p = p;
+        this.q = q;
+        this.R = R;
+        this.r = r;
+      }
+      getPoint(t, optionalTarget = new THREE.Vector3()) {
+        const theta = t * Math.PI * 2;
+        const x = (this.R + this.r * Math.cos(this.q * theta)) * Math.cos(this.p * theta);
+        const y = (this.R + this.r * Math.cos(this.q * theta)) * Math.sin(this.p * theta);
+        const z = this.r * Math.sin(this.q * theta);
+        return optionalTarget.set(x, y, z);
+      }
+    }
+
+    // =========================================================================
+    // 2. HHWOLFLING × LYMORA PALETTE LIBRARY
+    // =========================================================================
+    const PALETTES = {
+      rainbow: {
+        name: "Magic Rainbow",
+        bg: 0x05050a,
+        origin: 0xffae00,
+        rimA: 0x00c0ff,
+        rimB: 0xff00c0,
+        starTint: 0xb8eeff,
+        sharpDomains: false,
+        stops: [
+          0x00c0ff, // Vivid Cyan
+          0x00edf5, // Vivid Teal
+          0x00ff00, // Vivid Green
+          0x96ff00, // Vivid Chartreuse
+          0xffae00, // Vivid Gold
+          0xff70b8, // Vivid Rose
+          0xff00c0, // Vivid Magenta
+          0xcb00eb  // Vivid Spectrum Violet
+        ]
+      },
+      classic: {
+        name: "Classic Observatory",
+        bg: 0x05050a,
+        origin: 0xffd700,
+        rimA: 0x00ffcc,
+        rimB: 0xff007f,
+        starTint: 0x99f6e4,
+        sharpDomains: false,
+        stops: [
+          0x00ffcc, // Observatory Cyan
+          0x00d9ff, // Deep Electric Cyan
+          0xff007f, // Observatory Magenta
+          0xffd700, // Phase-Origin Gold
+          0xff007f, // Observatory Magenta
+          0x00ffcc  // Loop Closure
+        ]
+      },
+      bubblegum: {
+        name: "Cosmic Bubblegum",
+        bg: 0x05050b,
+        origin: 0x00ffff,
+        rimA: 0x00c0ff,
+        rimB: 0xd400ff,
+        starTint: 0xc48aff,
+        sharpDomains: false,
+        stops: [
+          0x99a3ff, // Soft Periwinkle
+          0x00c0ff, // Vivid Cyan
+          0x00ffff, // Pure Aqua
+          0xc48aff, // Neon Lavender
+          0xd400ff  // Spectrum Violet
+        ]
+      },
+      frosting: {
+        name: "Torus Frosting",
+        bg: 0x07050c,
+        origin: 0xc5ffad,
+        rimA: 0x62c4f5,
+        rimB: 0xff4daf,
+        starTint: 0xff8fe7,
+        sharpDomains: false,
+        stops: [
+          0xb8eeff, // Dratini Ice
+          0x62c4f5, // Horsea Sky
+          0xbd66ff, // Ditto Lilac
+          0xff8fe7, // Mew Pink
+          0xff4daf, // Cherubi Berry
+          0xc5ffad  // Celebi Mint
+        ]
+      },
+      hadal: {
+        name: "Hadal Bioluminescence",
+        bg: 0x02060c,
+        origin: 0x64ff3d,
+        rimA: 0x00dbeb,
+        rimB: 0xae4bec,
+        starTint: 0x85f5ff,
+        sharpDomains: false,
+        // Smoothly ordered around the spectrum to avoid muddy green-violet seams
+        stops: [
+          0x85f5ff, // Pale Trench Ice
+          0x00dbeb, // Pelagic Cyan
+          0x00b0eb, // Bathyal Blue
+          0x857aff, // Abyssal Indigo
+          0xae4bec, // Hadal Violet
+          0x00c7a2, // Vent Viridian
+          0x2bc700, // Deep Chloro
+          0x64ff3d  // Biolume Chartreuse
+        ]
+      },
+      mineral: {
+        name: "Mineral Glow (365nm)",
+        bg: 0x040308,
+        origin: 0xff6200,
+        rimA: 0x00e5ff,
+        rimB: 0xff2bd6,
+        starTint: 0xb026ff,
+        sharpDomains: true,
+        // Crisp fluorescent mineral veins: Cyan -> Laser Green -> Amber -> Filament -> Magenta -> UV Purple
+        stops: [
+          0x00e5ff, // Electric Cyan
+          0x2bff0a, // Laser Green
+          0xff6200, // Amber Lamp
+          0xff4271, // Filament
+          0xff2bd6, // Neon Magenta
+          0xb026ff  // UV Purple
+        ]
+      }
+    };
+
+    const FINISH_MODES = {
+      glass: 0,
+      candy: 1,
+      mineral: 2,
+      pearl: 3
+    };
+
+    // =========================================================================
+    // 3. THREE.JS SCENE & ACES FILMIC RENDERER
+    // =========================================================================
+    const container = document.getElementById("canvas-container");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x05050a);
+    scene.fog = new THREE.FogExp2(0x05050a, 0.036);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 4.3, 6.9);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+
+    const manifoldGroup = new THREE.Group();
+    scene.add(manifoldGroup);
+
+    const hud = document.getElementById("hud");
+    const toggleHudBtn = document.getElementById("toggle-hud-btn");
+    const enginePill = document.getElementById("enginePill");
+    const statusPill = document.getElementById("status-pill");
+
+    function updateLayoutOffset() {
+      const hudVisible = !hud.classList.contains("hidden");
+      manifoldGroup.position.x = (hudVisible && window.innerWidth > 900) ? 1.2 : 0.0;
+    }
+    updateLayoutOffset();
+
+    // =========================================================================
+    // 4. PROCEDURAL RADIAL GLOW SPRITE TEXTURE
+    // =========================================================================
+    function createGlowTexture(hexStr) {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext("2d");
+      const grad = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+      grad.addColorStop(0.0, "#FFFFFF");
+      grad.addColorStop(0.24, hexStr);
+      grad.addColorStop(0.62, hexStr + "55");
+      grad.addColorStop(1.0, "rgba(5, 5, 10, 0.0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    }
+
+    // =========================================================================
+    // 5. SUBTLE PRIME-TWINKLING GALACTIC STARFIELD
+    // =========================================================================
+    const STAR_COUNT = 1100;
+    const starPositions = new Float32Array(STAR_COUNT * 3);
+    const starSeeds = new Float32Array(STAR_COUNT * 3); // x: size, y: prime period, z: phase
+    const PRIME_PERIODS = [3.0, 5.0, 7.0, 11.0, 13.0];
+
+    for (let i = 0; i < STAR_COUNT; i++) {
+      const radius = 14.0 + Math.random() * 34.0;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2.0 * Math.random() - 1.0);
+      starPositions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+      starPositions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+      starPositions[i * 3 + 2] = radius * Math.cos(phi);
+
+      starSeeds[i * 3] = 0.7 + Math.pow(Math.random(), 2.2) * 2.4;
+      starSeeds[i * 3 + 1] = PRIME_PERIODS[i % PRIME_PERIODS.length];
+      starSeeds[i * 3 + 2] = Math.random() * Math.PI * 2;
+    }
+
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
+    starGeo.setAttribute("aSeed", new THREE.BufferAttribute(starSeeds, 3));
+
+    const starUniforms = {
+      uTime: { value: 0.0 },
+      uIntensity: { value: 0.55 }, // 0.0 = Off, 0.55 = Subtle, 1.15 = Nebula
+      uTint: { value: new THREE.Color(0xb8eeff) },
+      uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
+    };
+
+    const starMat = new THREE.ShaderMaterial({
+      uniforms: starUniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `
+        attribute vec3 aSeed;
+        uniform float uTime;
+        uniform float uPixelRatio;
+        varying float vTwinkle;
+        varying float vSpark;
+        void main() {
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          float freq = 6.28318 / aSeed.y;
+          float wave = 0.5 + 0.5 * sin(uTime * freq + aSeed.z);
+          vTwinkle = 0.35 + 0.65 * pow(wave, 2.5);
+          vSpark = aSeed.x;
+          gl_PointSize = aSeed.x * (18.0 / max(1.0, -mvPos.z)) * uPixelRatio * (0.85 + 0.35 * vTwinkle);
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: `
+        uniform float uIntensity;
+        uniform vec3 uTint;
+        varying float vTwinkle;
+        varying float vSpark;
+        void main() {
+          vec2 uv = gl_PointCoord - 0.5;
+          float d = length(uv);
+          if (d > 0.5) discard;
+          float core = exp(-d * d * 28.0);
+          float crossGlow = exp(-abs(uv.x) * 18.0) * exp(-abs(uv.y) * 5.0)
+                          + exp(-abs(uv.y) * 18.0) * exp(-abs(uv.x) * 5.0);
+          float alpha = clamp((core + crossGlow * 0.22 * step(1.6, vSpark)) * vTwinkle * uIntensity, 0.0, 1.0);
+          vec3 col = mix(uTint, vec3(1.0), core * 0.75);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    });
+
+    const starField = new THREE.Points(starGeo, starMat);
+    scene.add(starField);
+
+    // =========================================================================
+    // 6. DIELECTRIC FRESNEL GLASS SHELL + WIREFRAME + 360° ASTROLABE RETICLE
+    // =========================================================================
+    const R_major = 2.5;
+    const r_minor = 0.92;
+
+    const torusWireMesh = new THREE.Mesh(
+      new THREE.TorusGeometry(R_major, r_minor, 28, 72),
+      new THREE.MeshBasicMaterial({
+        color: 0x162942,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.20
+      })
+    );
+    torusWireMesh.rotation.x = Math.PI / 2;
+    manifoldGroup.add(torusWireMesh);
+
+    const torusGlassUniforms = {
+      uTime: { value: 0.0 },
+      uCoprime: { value: 1.0 },
+      uColorA: { value: new THREE.Color(0x00c0ff) },
+      uColorB: { value: new THREE.Color(0xff00c0) }
+    };
+
+    const torusGlassMat = new THREE.ShaderMaterial({
+      uniforms: torusGlassUniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.FrontSide,
+      vertexShader: `
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          vec4 worldPos = modelMatrix * vec4(position, 1.0);
+          vWorldPos = worldPos.xyz;
+          vWorldNormal = normalize(mat3(modelMatrix) * normal);
+          gl_Position = projectionMatrix * viewMatrix * worldPos;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform float uCoprime;
+        uniform vec3 uColorA;
+        uniform vec3 uColorB;
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
+        varying vec2 vUv;
+        void main() {
+          vec3 N = normalize(vWorldNormal);
+          vec3 V = normalize(cameraPosition - vWorldPos);
+          float fresnel = pow(1.0 - abs(dot(N, V)), 3.0);
+
+          float uGrid = smoothstep(0.95, 1.0, abs(sin(vUv.x * 3.14159 * 17.0)));
+          float vGrid = smoothstep(0.95, 1.0, abs(sin(vUv.y * 3.14159 * 13.0)));
+          float grid = max(uGrid, vGrid) * 0.24;
+
+          vec3 rimCol = mix(uColorB, uColorA, 0.5 + 0.5 * sin(vUv.x * 6.28318 * 2.0 - uTime * 0.6));
+          rimCol = mix(uColorB, rimCol, uCoprime);
+
+          float alpha = clamp(fresnel * 0.44 + grid * fresnel, 0.0, 0.68);
+          gl_FragColor = vec4(rimCol * (1.05 + grid), alpha);
+        }
+      `
+    });
+
+    const torusGlassMesh = new THREE.Mesh(
+      new THREE.TorusGeometry(R_major, r_minor + 0.05, 48, 128),
+      torusGlassMat
+    );
+    torusGlassMesh.rotation.x = Math.PI / 2;
+    manifoldGroup.add(torusGlassMesh);
+
+    function buildTorusAstrolabe() {
+      const group = new THREE.Group();
+      [1.35, 3.72].forEach((rad) => {
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(rad - 0.007, rad + 0.007, 128),
+          new THREE.MeshBasicMaterial({
+            color: 0x223d61,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.52
+          })
+        );
+        ring.rotation.x = Math.PI / 2;
+        group.add(ring);
+      });
+
+      const pts = [];
+      for (let deg = 0; deg < 360; deg += 10) {
+        const a = (deg * Math.PI) / 180;
+        const rIn = deg % 30 === 0 ? 3.58 : 3.65;
+        pts.push(
+          new THREE.Vector3(Math.cos(a) * rIn, 0, Math.sin(a) * rIn),
+          new THREE.Vector3(Math.cos(a) * 3.72, 0, Math.sin(a) * 3.72)
+        );
+      }
+      pts.push(
+        new THREE.Vector3(-3.95, 0, 0), new THREE.Vector3(3.95, 0, 0),
+        new THREE.Vector3(0, 0, -3.95), new THREE.Vector3(0, 0, 3.95)
+      );
+      const tickGeo = new THREE.BufferGeometry().setFromPoints(pts);
+      group.add(new THREE.LineSegments(tickGeo, new THREE.LineBasicMaterial({
+        color: 0x2b507a,
+        transparent: true,
+        opacity: 0.48
+      })));
+      return group;
+    }
+    const astrolabeGroup = buildTorusAstrolabe();
+    manifoldGroup.add(astrolabeGroup);
+
+    // =========================================================================
+    // 7. CUSTOM GLSL PRIME KNOT SHADER (GLASS / STICKY CANDY / 365nm / PEARL)
+    // =========================================================================
+    const knotGroup = new THREE.Group();
+    knotGroup.rotation.x = Math.PI / 2;
+    manifoldGroup.add(knotGroup);
+
+    const TUBULAR_SEGMENTS = 1200;
+    const RADIAL_SEGMENTS = 14;
+
+    let currentP = 13;
+    let currentQ = 17;
+    let tubeRadius = 0.032;
+    let currentPalette = "rainbow";
+    let currentFinish = "candy";
+    let autoOrbit = true;
+    let colorPhase = 0;
+    let simTime = 0;
+
+    let knotMesh = null;
+    let mineralHaloMesh = null;
+
+    const knotUniforms = {
+      uTime: { value: 0.0 },
+      uFinishMode: { value: FINISH_MODES.candy },
+      uP: { value: 13.0 },
+      uQ: { value: 17.0 },
+      uOriginPos: { value: new THREE.Vector3(2.5, 0, 0) },
+      uOriginColor: { value: new THREE.Color(0xffae00) }
+    };
+
+    const knotShaderMat = new THREE.ShaderMaterial({
+      uniforms: knotUniforms,
+      vertexColors: true,
+      vertexShader: `
+        varying vec3 vColor;
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
+        varying vec2 vUv;
+        void main() {
+          vColor = color;
+          vUv = uv;
+          vec4 worldPos = modelMatrix * vec4(position, 1.0);
+          vWorldPos = worldPos.xyz;
+          vWorldNormal = normalize(mat3(modelMatrix) * normal);
+          gl_Position = projectionMatrix * viewMatrix * worldPos;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform int uFinishMode;
+        uniform float uP;
+        uniform float uQ;
+        uniform vec3 uOriginPos;
+        uniform vec3 uOriginColor;
+
+        varying vec3 vColor;
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
+        varying vec2 vUv;
+
+        // 3D hash for procedural trapped candy air bubbles (Worley cellular)
+        vec3 hash33(vec3 p) {
+          p = fract(p * vec3(0.1031, 0.1030, 0.0973));
+          p += dot(p, p.yxz + 33.33);
+          return fract((p.xxy + p.yxx) * p.zyx);
+        }
+
+        float candyBubbles(vec3 p) {
+          vec3 i = floor(p);
+          vec3 f = fract(p);
+          float minDist = 1.0;
+          for (int x = -1; x <= 1; x++) {
+            for (int y = -1; y <= 1; y++) {
+              for (int z = -1; z <= 1; z++) {
+                vec3 neighbor = vec3(float(x), float(y), float(z));
+                vec3 pt = hash33(i + neighbor);
+                vec3 diff = neighbor + pt - f;
+                minDist = min(minDist, length(diff));
+              }
+            }
+          }
+          // Crisp spherical micro-pocket with bright refracted rim
+          float core = smoothstep(0.24, 0.08, minDist);
+          float rim = smoothstep(0.28, 0.19, minDist) - smoothstep(0.19, 0.10, minDist);
+          return core * 0.55 + rim * 1.15;
+        }
+
+        // Thin-film interference palette shift: Delta = 2 n d cos(theta_t) + lambda/2
+        vec3 thinFilmPalette(float opd) {
+          return 0.5 + 0.5 * cos(6.28318 * (opd + vec3(0.0, 0.33, 0.67)));
+        }
+
+        void main() {
+          vec3 N = normalize(vWorldNormal);
+          vec3 V = normalize(cameraPosition - vWorldPos);
+          float NdotV = clamp(dot(N, V), 0.0, 1.0);
+          float fresnel = pow(1.0 - NdotV, 2.6);
+
+          // Studio lights
+          vec3 L1 = normalize(vec3(4.0, 5.5, 4.5) - vWorldPos);
+          vec3 L2 = normalize(vec3(-4.5, -3.5, -4.0) - vWorldPos);
+          vec3 L3 = normalize(uOriginPos - vWorldPos);
+
+          float diff1 = max(dot(N, L1), 0.0);
+          float diff2 = max(dot(N, L2), 0.0);
+          float wrap1 = clamp((dot(N, L1) + 0.55) / 1.55, 0.0, 1.0);
+
+          vec3 H1 = normalize(L1 + V);
+          vec3 H2 = normalize(L2 + V);
+          float specSharp = pow(max(dot(N, H1), 0.0), 96.0);
+          float specBroad = pow(max(dot(N, H1), 0.0), 22.0);
+          float specBack  = pow(max(dot(N, H2), 0.0), 36.0);
+
+          float distOrigin = length(uOriginPos - vWorldPos);
+          float originGlow = exp(-distOrigin * 1.35) * 0.55;
+
+          vec3 finalCol = vColor;
+
+          if (uFinishMode == 0) {
+            // 0: CLASSIC OBSERVATORY GLASS (rich metallic sheen, dark core, crisp specular)
+            vec3 base = vColor * (0.24 + 0.68 * diff1 + 0.30 * diff2);
+            vec3 metallicSpec = mix(vColor, vec3(1.0), 0.65) * (specBroad * 0.65 + specSharp * 0.85);
+            vec3 rim = vColor * fresnel * 0.95;
+            finalCol = base + metallicSpec + rim + uOriginColor * originGlow;
+          } else if (uFinishMode == 1) {
+            // 1: STICKY CANDY + TRAPPED AIR BUBBLES (pulled sugar, subsurface wrap, prime cavitation)
+            vec3 deepCore = pow(max(vColor, vec3(0.001)), vec3(1.35)) * (0.35 + 0.72 * wrap1);
+            vec3 gummyRim = mix(vColor, vec3(1.0), 0.28) * pow(1.0 - NdotV, 2.0) * 1.15;
+            vec3 wetClearcoat = vec3(1.0) * (specSharp * 1.25 + specBack * 0.35);
+
+            // Prime-harmonic cavitation pockets along the knot
+            float theta = vUv.x * 6.28318;
+            float primeNode = 0.45 + 0.55 * abs(sin(uP * theta) * cos(uQ * theta));
+            vec3 bubbleCoord = vWorldPos * 14.0 + vec3(0.0, 0.0, uTime * 0.08);
+            float bubbles = candyBubbles(bubbleCoord) * primeNode;
+            vec3 bubbleHighlight = mix(vColor * 1.4, vec3(1.0), 0.72) * bubbles * (0.45 + 0.55 * NdotV);
+
+            finalCol = deepCore + gummyRim + wetClearcoat + bubbleHighlight + uOriginColor * originGlow * 0.7;
+          } else if (uFinishMode == 2) {
+            // 2: 365nm MINERAL EDGE-BLEED (UV fluorescence, glowing crystal rims)
+            vec3 uvCore = vColor * (0.68 + 0.45 * wrap1);
+            vec3 edgeBleed = vColor * pow(1.0 - NdotV, 1.8) * 1.85;
+            vec3 crystalSpec = mix(vColor, vec3(1.0), 0.5) * specSharp * 0.6;
+            finalCol = uvCore + edgeBleed + crystalSpec + uOriginColor * originGlow * 0.5;
+          } else {
+            // 3: SUBTLE IRIDESCENT PEARL (thin-film interference over palette)
+            float opd = 2.0 * 1.38 * 0.65 * NdotV + 0.25 + vUv.x * 0.4;
+            vec3 film = thinFilmPalette(opd);
+            vec3 base = vColor * (0.32 + 0.62 * wrap1);
+            vec3 pearlShift = mix(vColor, film, 0.42) * fresnel * 1.25;
+            vec3 sheen = mix(film, vec3(1.0), 0.55) * (specBroad * 0.5 + specSharp * 0.9);
+            finalCol = base + pearlShift + sheen + uOriginColor * originGlow * 0.6;
+          }
+
+          gl_FragColor = vec4(finalCol, 1.0);
+        }
+      `
+    });
+
+    // Additive outer bloom shell (active during 365nm Mineral Edge-Bleed)
+    const mineralHaloMat = new THREE.ShaderMaterial({
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.BackSide,
+      vertexShader: `
+        varying vec3 vColor;
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
+        void main() {
+          vColor = color;
+          vec4 worldPos = modelMatrix * vec4(position, 1.0);
+          vWorldPos = worldPos.xyz;
+          vWorldNormal = normalize(mat3(modelMatrix) * normal);
+          gl_Position = projectionMatrix * viewMatrix * worldPos;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vColor;
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
+        void main() {
+          vec3 N = normalize(vWorldNormal);
+          vec3 V = normalize(cameraPosition - vWorldPos);
+          float rim = pow(clamp(abs(dot(N, V)), 0.0, 1.0), 2.2);
+          gl_FragColor = vec4(vColor * 1.35, rim * 0.34);
+        }
+      `
+    });
+
+    function applyBleedColors(geo, phaseShift) {
+      const pal = PALETTES[currentPalette];
+      const stops = pal.stops.map((hex) => new THREE.Color(hex));
+      const nStops = stops.length;
+      const posAttr = geo.attributes.position;
+      let colAttr = geo.attributes.color;
+
+      if (!colAttr) {
+        colAttr = new THREE.BufferAttribute(new Float32Array(posAttr.count * 3), 3);
+        geo.setAttribute("color", colAttr);
+      }
+
+      const c = new THREE.Color();
+      const ringSize = RADIAL_SEGMENTS + 1;
+
+      for (let i = 0; i <= TUBULAR_SEGMENTS; i++) {
+        const u = ((i / TUBULAR_SEGMENTS) + phaseShift) % 1.0;
+        const scaled = u * nStops;
+        const idx0 = Math.floor(scaled) % nStops;
+        const idx1 = (idx0 + 1) % nStops;
+        let frac = scaled - Math.floor(scaled);
+
+        // Crisp fluorescent mineral veins for Mineral Glow
+        if (pal.sharpDomains) {
+          frac = THREE.MathUtils.smoothstep(frac, 0.32, 0.68);
+        }
+
+        c.lerpColors(stops[idx0], stops[idx1], frac);
+
+        for (let j = 0; j < ringSize; j++) {
+          const vIdx = i * ringSize + j;
+          colAttr.setXYZ(vIdx, c.r, c.g, c.b);
+        }
+      }
+      colAttr.needsUpdate = true;
+    }
+
+    function buildKnotGeometry() {
+      if (knotMesh) {
+        knotGroup.remove(knotMesh);
+        knotMesh.geometry.dispose();
+      }
+      if (mineralHaloMesh) {
+        knotGroup.remove(mineralHaloMesh);
+        mineralHaloMesh.geometry.dispose();
+      }
+
+      const knotCurve = new PrimeTorusKnotCurve(currentP, currentQ, R_major, r_minor - 0.02);
+      const tubeGeo = new THREE.TubeGeometry(knotCurve, TUBULAR_SEGMENTS, tubeRadius, RADIAL_SEGMENTS, true);
+      applyBleedColors(tubeGeo, colorPhase);
+
+      knotMesh = new THREE.Mesh(tubeGeo, knotShaderMat);
+      knotGroup.add(knotMesh);
+
+      const haloGeo = new THREE.TubeGeometry(knotCurve, TUBULAR_SEGMENTS, tubeRadius * 1.95, RADIAL_SEGMENTS, true);
+      applyBleedColors(haloGeo, colorPhase);
+      mineralHaloMesh = new THREE.Mesh(haloGeo, mineralHaloMat);
+      mineralHaloMesh.visible = currentFinish === "mineral";
+      knotGroup.add(mineralHaloMesh);
+    }
+
+    // =========================================================================
+    // 8. PHASE-ORIGIN SINGULARITY + HALO + 36-SEGMENT COMET TRAIL
+    // =========================================================================
+    const originMat = new THREE.MeshBasicMaterial({ color: 0xffae00 });
+    const originMarker = new THREE.Mesh(new THREE.SphereGeometry(0.10, 24, 24), originMat);
+
+    const originHaloMat = new THREE.SpriteMaterial({
+      map: createGlowTexture("#FFAE00"),
+      blending: THREE.AdditiveBlending,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false
+    });
+    const originHalo = new THREE.Sprite(originHaloMat);
+    originHalo.scale.set(0.85, 0.85, 1.0);
+    originMarker.add(originHalo);
+    knotGroup.add(originMarker);
+
+    const TRAIL_LEN = 36;
+    const trailPoints = Array.from({ length: TRAIL_LEN }, () => new THREE.Vector3());
+    const trailPositions = new Float32Array(TRAIL_LEN * 3);
+    const trailColors = new Float32Array(TRAIL_LEN * 3);
+
+    const trailGeo = new THREE.BufferGeometry();
+    trailGeo.setAttribute("position", new THREE.BufferAttribute(trailPositions, 3));
+    trailGeo.setAttribute("color", new THREE.BufferAttribute(trailColors, 3));
+    const trailLine = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.95,
+      blending: THREE.AdditiveBlending
+    }));
+    knotGroup.add(trailLine);
+
+    function updateTrailColor(hex) {
+      const base = new THREE.Color(hex);
+      const voidCol = new THREE.Color(0x05050a);
+      for (let s = 0; s < TRAIL_LEN; s++) {
+        const fade = Math.pow(1.0 - s / (TRAIL_LEN - 1), 1.6);
+        const c = voidCol.clone().lerp(base, fade);
+        trailColors[s * 3] = c.r;
+        trailColors[s * 3 + 1] = c.g;
+        trailColors[s * 3 + 2] = c.b;
+      }
+      trailGeo.attributes.color.needsUpdate = true;
+    }
+
+    function resetOriginTrail(uNow) {
+      const curve = new PrimeTorusKnotCurve(currentP, currentQ, R_major, r_minor - 0.02);
+      const pt = curve.getPoint(uNow % 1);
+      for (let s = 0; s < TRAIL_LEN; s++) {
+        trailPoints[s].copy(pt);
+        trailPositions[s * 3] = pt.x;
+        trailPositions[s * 3 + 1] = pt.y;
+        trailPositions[s * 3 + 2] = pt.z;
+      }
+      trailGeo.attributes.position.needsUpdate = true;
+    }
+
+    function applyPalette(name) {
+      currentPalette = name;
+      const pal = PALETTES[name];
+      scene.background.setHex(pal.bg);
+      scene.fog.color.setHex(pal.bg);
+
+      originMat.color.setHex(pal.origin);
+      knotUniforms.uOriginColor.value.setHex(pal.origin);
+      originHaloMat.map.dispose();
+      originHaloMat.map = createGlowTexture("#" + pal.origin.toString(16).padStart(6, "0"));
+      originHaloMat.needsUpdate = true;
+      updateTrailColor(pal.origin);
+
+      torusGlassUniforms.uColorA.value.setHex(pal.rimA);
+      torusGlassUniforms.uColorB.value.setHex(pal.rimB);
+      starUniforms.uTint.value.setHex(pal.starTint);
+
+      if (knotMesh) applyBleedColors(knotMesh.geometry, colorPhase);
+      if (mineralHaloMesh) applyBleedColors(mineralHaloMesh.geometry, colorPhase);
+    }
+
+    function applyFinish(finish) {
+      currentFinish = finish;
+      knotUniforms.uFinishMode.value = FINISH_MODES[finish];
+      if (mineralHaloMesh) {
+        mineralHaloMesh.visible = finish === "mineral";
+      }
+    }
+
+    buildKnotGeometry();
+    applyPalette(currentPalette);
+    resetOriginTrail(0);
+
+    // =========================================================================
+    // 9. WEB AUDIO API SYNTHESIZER (65.41 Hz C2 ANCHOR)
+    // =========================================================================
+    let audioCtx = null;
+    let oscP = null, oscQ = null, gainNode = null;
+    let isAudioPlaying = false;
+    const baseFreq = 65.41;
+
+    function updateAudioFrequencies() {
+      const freqP = baseFreq * (currentP / 13);
+      const freqQ = baseFreq * (currentQ / 17);
+      document.getElementById("tele-freq-p").textContent = `${freqP.toFixed(1)} Hz`;
+      document.getElementById("tele-freq-q").textContent = `${freqQ.toFixed(1)} Hz`;
+      if (!audioCtx) return;
+      oscP.frequency.setTargetAtTime(freqP, audioCtx.currentTime, 0.05);
+      oscQ.frequency.setTargetAtTime(freqQ, audioCtx.currentTime, 0.05);
+    }
+
+    function initAudio() {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      gainNode = audioCtx.createGain();
+      gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      oscP = audioCtx.createOscillator();
+      oscQ = audioCtx.createOscillator();
+      oscP.type = "sawtooth";
+      oscQ.type = "sine";
+      updateAudioFrequencies();
+      oscP.connect(gainNode);
+      oscQ.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      oscP.start();
+      oscQ.start();
+      isAudioPlaying = true;
+    }
+
+    const btnAudio = document.getElementById("btn-audio");
+    btnAudio.addEventListener("click", () => {
+      if (!audioCtx) {
+        initAudio();
+        btnAudio.textContent = "🔇 MUTE AUDIO SYNTHESIZER";
+        btnAudio.classList.add("active");
+      } else if (isAudioPlaying) {
+        audioCtx.suspend();
+        isAudioPlaying = false;
+        btnAudio.textContent = "🔊 INITIALIZE AUDIO SYNTHESIZER";
+        btnAudio.classList.remove("active");
+      } else {
+        audioCtx.resume();
+        isAudioPlaying = true;
+        btnAudio.textContent = "🔇 MUTE AUDIO SYNTHESIZER";
+        btnAudio.classList.add("active");
+      }
+    });
+
+    // =========================================================================
+    // 10. UI CONTROLS, TOGGLES, 4K PNG & 5s LOOP EXPORT
+    // =========================================================================
+    function gcd(a, b) {
+      return b === 0 ? a : gcd(b, a % b);
+    }
+
+    const sliderP = document.getElementById("slider-p");
+    const sliderQ = document.getElementById("slider-q");
+    const sliderSpeed = document.getElementById("slider-speed");
+    const sliderTube = document.getElementById("slider-tube");
+    const paletteSelect = document.getElementById("palette-select");
+    const finishSelect = document.getElementById("finish-select");
+
+    const btnShell = document.getElementById("btn-shell");
+    const btnReticle = document.getElementById("btn-reticle");
+    const btnStars = document.getElementById("btn-stars");
+    const btnOrbit = document.getElementById("btn-orbit");
+    const btnReset = document.getElementById("btn-reset");
+    const btn4K = document.getElementById("btn-4k");
+    const btnRec = document.getElementById("btn-rec");
+
+    const valP = document.getElementById("val-p");
+    const valQ = document.getElementById("val-q");
+    const valSpeed = document.getElementById("val-speed");
+    const valTube = document.getElementById("val-tube");
+    const teleRatio = document.getElementById("tele-ratio");
+    const teleCoprime = document.getElementById("tele-coprime");
+
+    function updateKnot() {
+      currentP = parseInt(sliderP.value, 10);
+      currentQ = parseInt(sliderQ.value, 10);
+      tubeRadius = parseFloat(sliderTube.value);
+
+      knotUniforms.uP.value = currentP;
+      knotUniforms.uQ.value = currentQ;
+
+      valP.textContent = currentP;
+      valQ.textContent = currentQ;
+      valTube.textContent = tubeRadius.toFixed(3);
+
+      const isCoprime = gcd(currentP, currentQ) === 1;
+      torusGlassUniforms.uCoprime.value = isCoprime ? 1.0 : 0.0;
+      teleRatio.textContent = `${currentP} / ${currentQ} (${isCoprime ? "Prime Coprime" : "Common Factor"})`;
+
+      if (isCoprime) {
+        teleCoprime.textContent = "STATE: COPRIME PHASE LOCK";
+        teleCoprime.style.borderColor = "#00FFBF";
+        teleCoprime.style.color = "#00FF88";
+      } else {
+        teleCoprime.textContent = "STATE: RESONANT COLLAPSE (DEGENERATE)";
+        teleCoprime.style.borderColor = "#FF0080";
+        teleCoprime.style.color = "#FF0080";
+      }
+
+      buildKnotGeometry();
+      resetOriginTrail(simTime * 0.06);
+      updateAudioFrequencies();
+    }
+
+    sliderP.addEventListener("input", updateKnot);
+    sliderQ.addEventListener("input", updateKnot);
+    sliderTube.addEventListener("input", updateKnot);
+    sliderSpeed.addEventListener("input", () => {
+      valSpeed.textContent = parseFloat(sliderSpeed.value).toFixed(1);
+    });
+    paletteSelect.addEventListener("change", (e) => applyPalette(e.target.value));
+    finishSelect.addEventListener("change", (e) => applyFinish(e.target.value));
+
+    function toggleHUD() {
+      hud.classList.toggle("hidden");
+      updateLayoutOffset();
+    }
+
+    function toggleShell() {
+      const next = !torusGlassMesh.visible;
+      torusGlassMesh.visible = next;
+      torusWireMesh.visible = next;
+      btnShell.classList.toggle("active", next);
+    }
+
+    function toggleReticle() {
+      astrolabeGroup.visible = !astrolabeGroup.visible;
+      btnReticle.classList.toggle("active", astrolabeGroup.visible);
+    }
+
+    let starMode = 1; // 0 = Off, 1 = Subtle, 2 = Nebula
+    const STAR_LABELS = ["Stars: Off", "Stars: Subtle", "Stars: Nebula"];
+    const STAR_LEVELS = [0.0, 0.55, 1.15];
+    function cycleStars() {
+      starMode = (starMode + 1) % 3;
+      starUniforms.uIntensity.value = STAR_LEVELS[starMode];
+      starField.visible = starMode > 0;
+      btnStars.textContent = STAR_LABELS[starMode];
+      btnStars.classList.toggle("active", starMode > 0);
+    }
+
+    function toggleAutoOrbit() {
+      autoOrbit = !autoOrbit;
+      btnOrbit.classList.toggle("active", autoOrbit);
+    }
+
+    function resetView() {
+      camera.position.set(0, 4.3, 6.9);
+      controls.target.set(0, 0, 0);
+      controls.update();
+    }
+
+    toggleHudBtn.addEventListener("click", toggleHUD);
+    btnShell.addEventListener("click", toggleShell);
+    btnReticle.addEventListener("click", toggleReticle);
+    btnStars.addEventListener("click", cycleStars);
+    btnOrbit.addEventListener("click", toggleAutoOrbit);
+    btnReset.addEventListener("click", resetView);
+
+    function save4KPNG() {
+      const prevW = window.innerWidth;
+      const prevH = window.innerHeight;
+      const prevPR = renderer.getPixelRatio();
+
+      renderer.setPixelRatio(1);
+      renderer.setSize(3840, 2160, false);
+      starUniforms.uPixelRatio.value = 1.6;
+      camera.aspect = 3840 / 2160;
+      camera.updateProjectionMatrix();
+      renderer.render(scene, camera);
+
+      const link = document.createElement("a");
+      link.download = `prime_torus_4k_${currentP}_${currentQ}_${currentPalette}_${currentFinish}.png`;
+      link.href = renderer.domElement.toDataURL("image/png");
+      link.click();
+
+      renderer.setPixelRatio(prevPR);
+      renderer.setSize(prevW, prevH, false);
+      starUniforms.uPixelRatio.value = prevPR;
+      camera.aspect = prevW / prevH;
+      camera.updateProjectionMatrix();
+    }
+
+    let isRecording = false;
+    function record5sLoop() {
+      if (isRecording || !renderer.domElement.captureStream) return;
+      isRecording = true;
+
+      const wasHidden = hud.classList.contains("hidden");
+      hud.classList.add("hidden");
+      updateLayoutOffset();
+      toggleHudBtn.style.display = "none";
+      if (enginePill) {
+        enginePill.style.opacity = "0";
+        enginePill.style.pointerEvents = "none";
+      }
+      statusPill.style.display = "block";
+      statusPill.textContent = "● RECORDING 5s LOOP...";
+
+      const stream = renderer.domElement.captureStream(30);
+      const chunks = [];
+      const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+        ? "video/webm;codecs=vp9"
+        : "video/webm";
+      const recorder = new MediaRecorder(stream, { mimeType });
+
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `prime_torus_5s_${currentP}_${currentQ}_${currentPalette}_${currentFinish}.webm`;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        if (!wasHidden) hud.classList.remove("hidden");
+        updateLayoutOffset();
+        toggleHudBtn.style.display = "block";
+        if (enginePill) {
+          enginePill.style.opacity = "1";
+          enginePill.style.pointerEvents = "auto";
+        }
+        statusPill.style.display = "none";
+        isRecording = false;
+      };
+
+      recorder.start();
+      setTimeout(() => recorder.stop(), 5000);
+    }
+
+    btn4K.addEventListener("click", save4KPNG);
+    btnRec.addEventListener("click", record5sLoop);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (k === "h") toggleHUD();
+      else if (k === "g") toggleShell();
+      else if (k === "c") toggleAutoOrbit();
+      else if (k === "s") save4KPNG();
+      else if (k === "r") record5sLoop();
+      else if (k === "0") resetView();
+    });
+
+    // =========================================================================
+    // 11. ANIMATION LOOP
+    // =========================================================================
+    const clock = new THREE.Clock();
+    const worldOriginTmp = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const speed = parseFloat(sliderSpeed.value);
+      const step = dt * speed;
+      simTime += step;
+
+      torusGlassUniforms.uTime.value = simTime;
+      knotUniforms.uTime.value = simTime;
+      starUniforms.uTime.value += dt; // Starfield twinkles even if torus velocity is 0
+
+      colorPhase = (colorPhase + step * 0.045) % 1.0;
+      if (knotMesh) applyBleedColors(knotMesh.geometry, colorPhase);
+      if (mineralHaloMesh && mineralHaloMesh.visible) {
+        applyBleedColors(mineralHaloMesh.geometry, colorPhase);
+      }
+
+      if (autoOrbit) {
+        knotGroup.rotation.z += 0.14 * step;
+        torusWireMesh.rotation.z += 0.14 * step;
+        torusGlassMesh.rotation.z += 0.14 * step;
+      }
+
+      // Advance Phase-Origin Singularity + Comet Trail
+      const u = (simTime * 0.06) % 1.0;
+      const curve = new PrimeTorusKnotCurve(currentP, currentQ, R_major, r_minor - 0.02);
+      const pt = curve.getPoint(u);
+      originMarker.position.copy(pt);
+
+      // Update world-space origin light position for knot shader
+      originMarker.getWorldPosition(worldOriginTmp);
+      knotUniforms.uOriginPos.value.copy(worldOriginTmp);
+
+      for (let s = TRAIL_LEN - 1; s > 0; s--) {
+        trailPoints[s].copy(trailPoints[s - 1]);
+        trailPositions[s * 3] = trailPoints[s].x;
+        trailPositions[s * 3 + 1] = trailPoints[s].y;
+        trailPositions[s * 3 + 2] = trailPoints[s].z;
+      }
+      trailPoints[0].copy(pt);
+      trailPositions[0] = pt.x;
+      trailPositions[1] = pt.y;
+      trailPositions[2] = pt.z;
+      trailGeo.attributes.position.needsUpdate = true;
+
+      starField.rotation.y += dt * 0.006;
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      updateLayoutOffset();
+    });
+
+    animate();
+  </script>
+</body>
+</html>
