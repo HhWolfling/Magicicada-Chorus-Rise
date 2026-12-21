@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Magicicada Chorus Rise // Topological &amp; Spectral Observatory</title>
+  <style>
+    :root {
+      --bg: #06020a;
+      --panel: rgba(9, 4, 16, 0.93);
+      --panel-soft: rgba(16, 7, 26, 0.94);
+      --border: rgba(212, 0, 255, 0.42);
+      --border-hover: rgba(255, 20, 83, 0.85);
+      --accent: #96ff00;      /* Poison Chartreuse */
+      --violet: #d400ff;      /* Spectrum Violet */
+      --ruby: #ff1453;        /* Strawberry Ruby */
+      --plum: #b8005c;        /* Deep Brood Plum */
+      --dew: #00f5c8;         /* Spring Dew */
+      --gold: #ffd447;        /* Pollen Gold */
+      --text: #f3ecff;        /* Moonlit Pearl */
+      --muted: #cabbe0;       /* Warm Lavender Mist (Zero Flat Grey) */
+      --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow: hidden;
+    }
+
+    canvas#bg-shader {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      display: block;
+    }
+
+    .hud-controls {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hud-btn {
+      background: var(--panel);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.70);
+      transition: border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .hud-btn:hover {
+      border-color: var(--ruby);
+      color: #ffffff;
+      background: rgba(255, 20, 83, 0.22);
+      box-shadow: 0 0 16px rgba(255, 20, 83, 0.42);
+    }
+    .hud-btn.active {
+      border-color: var(--ruby);
+      color: #ffe2ec;
+      background: rgba(255, 20, 83, 0.28);
+      box-shadow: 0 0 18px rgba(255, 20, 83, 0.48);
+    }
+    .hud-btn.eco-active {
+      border-color: rgba(150, 255, 0, 0.65);
+      color: var(--accent);
+      background: rgba(150, 255, 0, 0.10);
+    }
+
+    /* Left-docked scrollable observatory sidebar (zero heavy backdrop-blur for smooth GPU perf) */
+    main#shell {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      bottom: 16px;
+      width: min(460px, calc(100vw - 32px));
+      overflow-y: auto;
+      z-index: 10;
+      padding: 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 18px 54px rgba(0, 0, 0, 0.85), 0 0 28px rgba(212, 0, 255, 0.14);
+      transition: opacity 0.24s ease, transform 0.24s ease;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(212, 0, 255, 0.55) transparent;
+    }
+    main#shell.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-18px);
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 15px;
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(18, 8, 30, 0.96);
+      border: 1px solid rgba(212, 0, 255, 0.45);
+      color: var(--accent);
+    }
+    .pill.gold {
+      color: var(--gold);
+      border-color: rgba(255, 212, 71, 0.50);
+    }
+    .pill.ruby {
+      color: #ff7ba3;
+      border-color: rgba(255, 20, 83, 0.55);
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ruby);
+      box-shadow: 0 0 10px var(--ruby);
+      animation: pulse 1.6s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+
+    .hero {
+      background: var(--panel-soft);
+      border: 1px solid rgba(255, 20, 83, 0.28);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: inset 0 0 24px rgba(184, 0, 92, 0.14);
+    }
+
+    .hero h1 {
+      font-size: 1.58rem;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, var(--accent) 0%, #fff4cc 48%, var(--ruby) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p.subtitle {
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+    .hero p.subtitle strong {
+      color: #ffffff;
+    }
+
+    .invariants {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .inv-box {
+      background: rgba(7, 3, 14, 0.92);
+      border: 1px solid rgba(212, 0, 255, 0.30);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: var(--mono);
+    }
+    .inv-label {
+      font-size: 9.5px;
+      color: #ff6e9c;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .inv-val {
+      font-size: 11.5px;
+      color: var(--gold);
+      margin-top: 3px;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(212, 0, 255, 0.24);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text);
+    }
+    .ctrl-head span.val {
+      color: var(--accent);
+      font-weight: 700;
+      text-shadow: 0 0 8px rgba(150, 255, 0, 0.42);
+    }
+
+    /* Torus-inspired electric purple/ruby glowing range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(90deg, rgba(212, 0, 255, 0.45), rgba(255, 20, 83, 0.90));
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--violet);
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 11px var(--violet), 0 0 6px var(--ruby);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--violet);
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 11px var(--violet), 0 0 6px var(--ruby);
+      cursor: pointer;
+    }
+
+    select {
+      width: 100%;
+      background: rgba(13, 6, 24, 0.98);
+      color: var(--accent);
+      border: 1px solid rgba(212, 0, 255, 0.62);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-family: var(--mono);
+      font-size: 11px;
+      outline: none;
+      cursor: pointer;
+    }
+    select:focus {
+      border-color: var(--ruby);
+      box-shadow: 0 0 12px rgba(255, 20, 83, 0.35);
+    }
+
+    .export-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .export-btn {
+      background: rgba(255, 20, 83, 0.14);
+      border: 1px solid rgba(255, 20, 83, 0.60);
+      color: #ffd8e5;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 8px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.18s ease;
+    }
+    .export-btn:hover {
+      background: rgba(255, 20, 83, 0.30);
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 14px rgba(255, 20, 83, 0.38);
+    }
+
+    .section-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: var(--accent);
+      text-shadow: 0 0 8px rgba(150, 255, 0, 0.32);
+      margin: 18px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 20, 83, 0.65), rgba(212, 0, 255, 0.35), transparent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      background: var(--panel-soft);
+      border: 1px solid rgba(212, 0, 255, 0.34);
+      border-radius: 12px;
+      padding: 13px 14px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card:hover {
+      transform: translateX(3px);
+      border-color: var(--border-hover);
+      box-shadow: 0 8px 24px rgba(255, 20, 83, 0.22), 0 0 14px rgba(150, 255, 0, 0.14);
+    }
+
+    .card-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ruby);
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+    .card-tag.gold { color: var(--gold); }
+    .card-tag.lime { color: var(--accent); }
+    .card-tag.dew  { color: var(--dew); }
+
+    .card h2 {
+      font-size: 0.99rem;
+      margin-bottom: 4px;
+      color: #ffffff;
+    }
+    .card p {
+      font-size: 0.80rem;
+      color: var(--muted);
+      line-height: 1.46;
+      margin-bottom: 8px;
+    }
+    .card-cta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+    }
+    .card:hover .card-cta {
+      color: #ff6e9c;
+    }
+
+    .modules {
+      background: var(--panel-soft);
+      border: 1px solid rgba(212, 0, 255, 0.32);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .mod-list {
+      list-style: none;
+      font-size: 0.79rem;
+    }
+    .mod-list li {
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(212, 0, 255, 0.14);
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .mod-list li:last-child { border-bottom: none; }
+    .mod-list code {
+      font-family: var(--mono);
+      color: var(--dew);
+      font-size: 0.74rem;
+    }
+
+    footer {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 20, 83, 0.24);
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    footer strong {
+      color: #ffffff;
+    }
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    footer a:hover {
+      color: var(--ruby);
+      text-decoration: underline;
+    }
+    .links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      margin-top: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    #status-pill {
+      display: none;
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 25;
+      background: rgba(255, 20, 83, 0.92);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      box-shadow: 0 0 18px rgba(255, 20, 83, 0.55);
+    }
+
+    @media (max-width: 900px) {
+      .invariants { grid-template-columns: 1fr; }
+      main#shell { top: 56px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-shader"></canvas>
+  <div class="hud-controls">
+    <button class="hud-btn eco-active" id="ecoBtn" type="button" title="Toggle smooth Dell ECO mode vs full HD [E]">[PERF: ECO] [E]</button>
+    <button class="hud-btn" id="audioBtn" type="button">[AUDIO: OFF]</button>
+    <button class="hud-btn" id="hudBtn" type="button">[HUD: ON] [H]</button>
+  </div>
+  <div id="status-pill"></div>
+
+  <main id="shell">
+    <header class="topbar">
+      <div class="pill gold"><span class="dot"></span> 64.0 Hz PILOT // 65.41 Hz C2</div>
+      <div class="pill">T² (13, 17) &oplus; O (FANO)</div>
+      <div class="pill ruby">&Omega; = 0 // ADDITIVE</div>
+    </header>
+
+    <section class="hero">
+      <h1>Magicicada Chorus Rise</h1>
+      <p class="subtitle">
+        Non-linear phase-lock, topological geometry, and spectral DSP engine coupling coprime cicada cycles
+        <strong>(13, 17)</strong>, non-Abelian braids <strong>B₃</strong>, and non-commutative commutators
+        <strong>&Phi; = [H, C] &ne; 0</strong>.
+      </p>
+
+      <div class="invariants">
+        <div class="inv-box">
+          <div class="inv-label">Commutator</div>
+          <div class="inv-val">&Phi; = 2(H &times; C)</div>
+        </div>
+        <div class="inv-box">
+          <div class="inv-label">Torus Knot</div>
+          <div class="inv-val">gcd(13,17)=1 // 221</div>
+        </div>
+        <div class="inv-box">
+          <div class="inv-label">B₃ Triad</div>
+          <div class="inv-val">65.41 | 196 | 293.66</div>
+        </div>
+        <div class="inv-box">
+          <div class="inv-label">Lattice</div>
+          <div class="inv-val">8D Fano &oplus; Mod-29</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="ctrl-group">
+          <div class="ctrl-head"><span>Kinetic Winding (p)</span><span class="val" id="valP">13</span></div>
+          <input type="range" id="sliderP" min="3" max="29" step="1" value="13" />
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-head"><span>Structural Winding (q)</span><span class="val" id="valQ">17</span></div>
+          <input type="range" id="sliderQ" min="5" max="31" step="1" value="17" />
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-head"><span>Commutator Torque (&Phi;)</span><span class="val" id="valPhi">1.00</span></div>
+          <input type="range" id="sliderPhi" min="0" max="2" step="0.05" value="1.00" />
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-head"><span>Color Palette</span></div>
+          <select id="paletteSelect">
+            <option value="springBrood" selected>Spring Brood (Chartreuse / Ruby / Plum)</option>
+            <option value="prismaticBleed">Prismatic Bleed (Unvaulted 9-Stop Vivid)</option>
+            <option value="cyber">Cyber-Esoteric (Viridian / Violet / Rose)</option>
+            <option value="hadal">Hadal Bioluminescence (Abyss / Neon)</option>
+            <option value="mineral">Mineral Glow (365nm UV Lab)</option>
+            <option value="bubblegum">Cosmic Bubblegum (Periwinkle / Violet)</option>
+            <option value="frosting">Torus Frosting (Pastel Glaze)</option>
+          </select>
+        </div>
+        <div class="export-row">
+          <button class="export-btn" id="btn4K" type="button">Save 4K PNG [S]</button>
+          <button class="export-btn" id="btnRec" type="button">Record 5s [R]</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-title">Interactive WebGL2 / GLSL Engines</div>
+    <section class="grid">
+      <a class="card" href="./prime_torus_webgl.html">
+        <div class="card-tag lime">ENGINE 01 // T² TORUS KNOT</div>
+        <h2>Prime Torus &amp; Braid Visualizer</h2>
+        <p>Interactive Three.js &amp; WebGL phase-space knot tracking coprime (p, q) windings and &tau; torsion across T².</p>
+        <span class="card-cta">Launch Torus Canvas &rarr;</span>
+      </a>
+
+      <a class="card" href="./octonionic_shader_webgl.html">
+        <div class="card-tag">ENGINE 02 // 8D OCTONIONS &Oopf;</div>
+        <h2>Octonionic Fano-Plane Shader</h2>
+        <p>Hypercomplex raymarched 8D cross-rotations across imaginary basis units e₁…e₇ governed by the 7 oriented Fano triads.</p>
+        <span class="card-cta">Launch Octonion Canvas &rarr;</span>
+      </a>
+
+      <a class="card" href="./sri_meru_octonion_webgl.html">
+        <div class="card-tag gold">ENGINE 03 // 3D SRI MERU &Oopf;</div>
+        <h2>Sri Meru Octonion Lattice</h2>
+        <p>Counter-rotating cyan/magenta triangular wave families projected into 3D stepped elevation around the central Bindu apex.</p>
+        <span class="card-cta">Launch Sri Meru Canvas &rarr;</span>
+      </a>
+
+      <a class="card" href="./kuramoto_sisterbrood_webgl.html">
+        <div class="card-tag dew">ENGINE 04 // KURAMOTO SYNC</div>
+        <h2>Kuramoto Sisterbrood Field</h2>
+        <p>30-node (13 + 17) coupled phase-oscillator synchronization with macro-cymatic sphere and Stella Octangula core.</p>
+        <span class="card-cta">Launch Kuramoto Canvas &rarr;</span>
+      </a>
+    </section>
+
+    <div class="section-title">Theoretical Blueprints &amp; Python DSP</div>
+    <section class="modules">
+      <ul class="mod-list">
+        <li>
+          <code><a href="https://github.com/HhWolfling/Magicicada-Chorus-Rise/blob/main/HARMONIC_TOPOLOGY.md" style="color:#ffd447;text-decoration:none;">HARMONIC_TOPOLOGY.md</a></code>
+          &mdash; Pipeline from coprime broods &amp; 8D octonions to the 10-voice Mahavidya STFT matrix.
+        </li>
+        <li><code>mahavidya_dsp_profiles.py</code> &mdash; Deterministic 10-voice STFT commutator synthesizer (&Phi; = [Z_H, Z_C]).</li>
+        <li><code>src/mixtum_dsp.py</code> &mdash; Non-linear STFT commutator relaxation pulse generator.</li>
+        <li><code>src/octonion_manifold_rotation.py</code> &mdash; 8D Fano-plane non-associative signal trajectory map.</li>
+        <li><code>src/binaural_braid_spatializer.py</code> &mdash; 3D ITD/ILD binaural acoustic spatializer for B₃ braid orbits.</li>
+        <li><code>src/lindblad_quantum_dissipator.py</code> &mdash; Open quantum Lindblad decoherence shield verification.</li>
+        <li><code>src/braid_group_b3.py</code> &mdash; 3D non-Abelian braid word &sigma;₁&sigma;₂⁻¹&sigma;₁&sigma;₂⁻¹ across 65.41 / 196 / 293.66 Hz.</li>
+        <li><code>src/chladni_3d_volumetric_clean.py</code> &mdash; 3D volumetric standing-wave nodal isosurface chamber.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <div>
+        Designed and constructed under sovereign Zamek operational framework (&Omega; = 0) by
+        <strong>Hanna Urba&nacute;ska (HhWolfling)</strong>.<br />
+        Code: AGPL-3.0 &bull; Math &amp; Visuals: CC BY-NC-SA 4.0.
+      </div>
+      <div class="links-row">
+        <a href="https://github.com/HhWolfling/Magicicada-Chorus-Rise">GitHub</a>
+        <a href="https://github.com/HhWolfling/The-Commutator-Theorem">Commutator</a>
+        <a href="https://github.com/HhWolfling/Gematria-Primus-Lattice-Resonance">Primus Lattice</a>
+        <a href="https://github.com/HhWolfling/Kuramoto-Braid-Glitch">Kuramoto Braid</a>
+        <a href="https://hhwolfling.gumroad.com/l/cuopiw">Gumroad</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. HhWolfling / LyMora PORTAL PALETTES (Zero-Mud Cyclic Spectral Stops)
+    // =========================================================================
+    const PALETTES = {
+      springBrood: {
+        bg: [0.022, 0.008, 0.038],       // Deep Obsidian Brood Plum (#06020A)
+        core: [1.0, 0.831, 0.278],       // Pollen Gold (#FFD447)
+        ring: [1.0, 0.078, 0.325],       // Strawberry Ruby (#FF1453)
+        bandSharpness: 0.0,
+        stops: [
+          "#96FF00", // Poison Chartreuse
+          "#FFD447", // Pollen Gold (bridge)
+          "#FF1453", // Strawberry Ruby (blue-shifted)
+          "#B8005C", // Deep Brood Plum
+          "#D400FF", // Spectrum Violet (bridge)
+          "#00F5C8"  // Spring Dew
+        ],
+        ui: {
+          accent: "#96ff00",
+          violet: "#d400ff",
+          ruby:   "#ff1453",
+          gold:   "#ffd447",
+          dew:    "#00f5c8"
+        }
+      },
+      prismaticBleed: {
+        bg: [0.016, 0.012, 0.032],
+        core: [1.0, 0.682, 0.0],         // Vivid Gold (#FFAE00)
+        ring: [0.831, 0.0, 1.0],         // Spectrum Violet (#D400FF)
+        bandSharpness: 0.0,
+        stops: [
+          "#99A3FF", // Vivid Periwinkle
+          "#00C0FF", // Vivid Cyan
+          "#00FFBF", // Vivid Viridian
+          "#00FF00", // Vivid Green
+          "#96FF00", // Poison Chartreuse
+          "#FFAE00", // Vivid Gold
+          "#FF1453", // Strawberry Ruby
+          "#FF00C0", // Vivid Magenta
+          "#D400FF"  // Spectrum Violet
+        ],
+        ui: {
+          accent: "#00ffbf",
+          violet: "#d400ff",
+          ruby:   "#ff1453",
+          gold:   "#ffae00",
+          dew:    "#00c0ff"
+        }
+      },
+      cyber: {
+        bg: [0.016, 0.014, 0.034],
+        core: [1.0, 0.843, 0.0],
+        ring: [0.831, 0.0, 1.0],
+        bandSharpness: 0.0,
+        stops: [
+          "#00FFBF", // Viridian
+          "#00F5FF", // Electric Cyan
+          "#D400FF", // Spectrum Violet
+          "#FF007F", // Neon Rose
+          "#FFD700"  // Gold
+        ],
+        ui: {
+          accent: "#00ffbf",
+          violet: "#d400ff",
+          ruby:   "#ff007f",
+          gold:   "#ffd700",
+          dew:    "#00f5ff"
+        }
+      },
+      hadal: {
+        bg: [0.008, 0.020, 0.044],
+        core: [0.392, 1.0, 0.239],       // Biolume Lime (#64FF3D)
+        ring: [0.0, 0.859, 0.922],       // Pelagic Cyan (#00DBEB)
+        bandSharpness: 0.0,
+        stops: [
+          "#85F5FF", // Abyssal Ice
+          "#00DBEB", // Pelagic Cyan
+          "#00C7A2", // Benthic Seafoam
+          "#64FF3D", // Biolume Lime
+          "#2BC700", // Trench Viridian
+          "#00B0EB", // Hadal Cobalt
+          "#857AFF", // Deep Indigo-Violet
+          "#AE4BEC"  // Pressure Orchid
+        ],
+        ui: {
+          accent: "#64ff3d",
+          violet: "#ae4bec",
+          ruby:   "#857aff",
+          gold:   "#85f5ff",
+          dew:    "#00dbeb"
+        }
+      },
+      mineral: {
+        bg: [0.008, 0.006, 0.018],
+        core: [1.0, 0.384, 0.0],         // Amber Lamp (#FF6200)
+        ring: [1.0, 0.169, 0.839],       // Neon Magenta (#FF2BD6)
+        bandSharpness: 0.58,
+        stops: [
+          "#00E5FF", // Electric Cyan
+          "#2BFF0A", // Laser Green
+          "#FF6200", // Amber Lamp
+          "#FF4271", // Filament
+          "#FF2BD6", // Neon Magenta
+          "#B026FF"  // UV Purple
+        ],
+        ui: {
+          accent: "#2bff0a",
+          violet: "#b026ff",
+          ruby:   "#ff2bd6",
+          gold:   "#ff6200",
+          dew:    "#00e5ff"
+        }
+      },
+      bubblegum: {
+        bg: [0.018, 0.014, 0.038],
+        core: [0.0, 1.0, 1.0],
+        ring: [0.831, 0.0, 1.0],
+        bandSharpness: 0.0,
+        stops: [
+          "#99A3FF",
+          "#00C0FF",
+          "#00FFFF",
+          "#C48AFF",
+          "#D400FF"
+        ],
+        ui: {
+          accent: "#00ffff",
+          violet: "#d400ff",
+          ruby:   "#c48aff",
+          gold:   "#99a3ff",
+          dew:    "#00c0ff"
+        }
+      },
+      frosting: {
+        bg: [0.022, 0.014, 0.042],
+        core: [0.773, 1.0, 0.678],       // Mint Frosting (#C5FFAD)
+        ring: [1.0, 0.302, 0.686],       // Berry Drizzle (#FF4DAF)
+        bandSharpness: 0.0,
+        stops: [
+          "#B8EEFF",
+          "#62C4F5",
+          "#BD66FF",
+          "#FF8FE7",
+          "#FF4DAF",
+          "#C5FFAD"
+        ],
+        ui: {
+          accent: "#c5ffad",
+          violet: "#bd66ff",
+          ruby:   "#ff4daf",
+          gold:   "#ff8fe7",
+          dew:    "#62c4f5"
+        }
+      }
+    };
+
+    function hexToRgbArray(hex) {
+      const clean = hex.replace("#", "");
+      return [
+        parseInt(clean.slice(0, 2), 16) / 255,
+        parseInt(clean.slice(2, 4), 16) / 255,
+        parseInt(clean.slice(4, 6), 16) / 255
+      ];
+    }
+
+    function smoothstepJS(edge0, edge1, x) {
+      const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+      return t * t * (3 - 2 * t);
+    }
+
+    // =========================================================================
+    // 2. WEBGL SETUP — DELL-OPTIMIZED HIGH-CONTRAST SPECTRAL SHADER
+    // =========================================================================
+    const canvas = document.getElementById("bg-shader");
+    const gl = canvas.getContext("webgl", { preserveDrawingBuffer: true, antialias: false });
+    const statusPill = document.getElementById("status-pill");
+
+    const vsSource = `
+      attribute vec2 a_pos;
+      void main() {
+        gl_Position = vec4(a_pos, 0.0, 1.0);
+      }
+    `;
+
+    const fsSource = `
+      #ifdef GL_ES
+      precision highp float;
+      #endif
+
+      uniform float u_time;
+      uniform vec2  u_res;
+      uniform vec2  u_mouse;
+      uniform float u_p;
+      uniform float u_q;
+      uniform float u_phi;
+      uniform vec2  u_center;
+
+      uniform vec3 u_bg;
+      uniform vec3 u_core;
+      uniform vec3 u_ring;
+      uniform sampler2D u_palette;
+
+      mat2 rot2(float a) {
+        float c = cos(a), s = sin(a);
+        return mat2(c, -s, s, c);
+      }
+
+      // Fast ACES Filmic approximation: keeps bright strawberry reds jewel-rich (never flat tomato-orange)
+      vec3 acesFilm(vec3 x) {
+        float a = 2.51;
+        float b = 0.03;
+        float c = 2.43;
+        float d = 0.59;
+        float e = 0.14;
+        return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+      }
+
+      // Ultra-cheap analytical prime-twinkle starfield dust (zero extra draw calls)
+      float hash21(vec2 p) {
+        p = fract(p * vec2(234.34, 435.345));
+        p += dot(p, p + 34.23);
+        return fract(p.x * p.y);
+      }
+
+      vec3 subtleStars(vec2 uv, float t) {
+        vec2 gv = fract(uv * 11.5) - 0.5;
+        vec2 id = floor(uv * 11.5);
+        float rnd = hash21(id);
+        if (rnd < 0.86) return vec3(0.0);
+
+        vec2 offs = vec2(hash21(id + 13.1), hash21(id + 29.7)) - 0.5;
+        float d = length(gv - offs * 0.62);
+        float primeFreq = (rnd > 0.95) ? 1.256 : ((rnd > 0.91) ? 0.897 : 0.571); // 5s / 7s / 11s prime periods
+        float twinkle = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(t * primeFreq + rnd * 62.83), 2.2);
+        float star = smoothstep(0.085, 0.0, d) * twinkle;
+
+        vec3 tint = texture2D(u_palette, vec2(fract(rnd * 7.13), 0.5)).rgb;
+        return mix(vec3(0.95, 0.96, 1.0), tint, 0.45) * star * 0.52;
+      }
+
+      void main() {
+        vec2 uv = (gl_FragCoord.xy - u_center * u_res.xy) / min(u_res.x, u_res.y);
+        float r_len = length(uv);
+        float ang = atan(uv.y, uv.x);
+
+        // Rich obsidian base with subtle radial botanical velvet aura
+        vec3 col = u_bg + u_ring * exp(-r_len * 2.4) * 0.075;
+
+        // Subtle prime-twinkle dust in the outer void
+        col += subtleStars(uv + vec2(u_time * 0.004, -u_time * 0.002), u_time) * smoothstep(0.18, 0.65, r_len);
+
+        // Lush Chladni spring-petal wave interference pulling straight from multi-stop palette
+        float chladni = sin(u_p * r_len * 8.4 - u_time * 0.85) * cos(u_q * ang + u_time * 0.42);
+        float petalMask = smoothstep(0.76, 1.0, abs(chladni)) * exp(-r_len * 1.25);
+        vec3 petalCol = texture2D(u_palette, vec2(fract(ang * 0.15915 + r_len * 0.55 - u_time * 0.04), 0.5)).rgb;
+        col += petalCol * petalMask * 0.42;
+
+        // Crisp harmonic astrolabe rings
+        float ringWave = abs(fract(r_len * 4.5) - 0.5);
+        float rings = smoothstep(0.009, 0.0, abs(ringWave - 0.486));
+        col += mix(u_ring, u_core, 0.35) * rings * exp(-r_len * 1.45) * 0.28;
+
+        // Incandescent Bindu / C2 diamond-pulse core
+        float beat = 0.86 + 0.14 * sin(u_time * 3.8);
+        float coreHalo = exp(-r_len * 8.5) * beat;
+        float corePin  = exp(-r_len * 28.0) * beat;
+        col += u_core * coreHalo * 0.68 + vec3(1.0, 0.96, 0.90) * corePin * 0.65;
+
+        // DELL-TURBO OPTIMIZATION:
+        // 1) Skip 3D braid loop completely outside knot bounding radius (saves ~60% pixels!)
+        // 2) Precompute rotation matrices ONCE per pixel instead of 168x inside the loop!
+        if (r_len < 1.18) {
+          float ax = 0.55 + (u_mouse.y - 0.5) * 1.25 + u_time * 0.14;
+          float ay = (u_mouse.x - 0.5) * 1.55 + u_time * 0.21;
+          mat2 rX = rot2(ax);
+          mat2 rY = rot2(ay);
+
+          vec3 accum = vec3(0.0);
+          const int STEPS = 56;
+          float invSteps = 1.0 / float(STEPS);
+
+          for (int i = 0; i < STEPS; i++) {
+            float u = float(i) * invSteps;
+            float t = u * 6.28318530718;
+            float phi_t = u_p * t + u_time * 0.44;
+            float theta_t = u_q * t - u_time * 0.31;
+
+            float R = 0.56;
+            float r = 0.235 + 0.032 * sin(u_q * t + u_time);
+
+            float cosTheta = cos(theta_t);
+            float sinTheta = sin(theta_t);
+            float cosPhi = cos(phi_t);
+            float sinPhi = sin(phi_t);
+
+            // Kinetic strand (H): sharp incandescent filament + juicy mid-halo
+            float radH = R + r * cosTheta;
+            vec3 posH = vec3(radH * cosPhi, radH * sinPhi, r * sinTheta);
+            posH.yz = rX * posH.yz;
+            posH.xz = rY * posH.xz;
+            vec2 pH = posH.xy / (1.82 - posH.z);
+            float dH2 = dot(uv - pH, uv - pH);
+            vec3 colH = texture2D(u_palette, vec2(fract(u + u_time * 0.055), 0.5)).rgb;
+            float gH = (0.00034 / (dH2 + 0.00010)) + (0.00145 / (dH2 + 0.00085));
+            accum += colH * gH;
+
+            // Structural strand (C): antipodal phase shift (cos(theta + pi) = -cosTheta)
+            float radC = R - r * cosTheta;
+            vec3 posC = vec3(radC * cosPhi, radC * sinPhi, -r * sinTheta);
+            posC.yz = rX * posC.yz;
+            posC.xz = rY * posC.xz;
+            vec2 pC = posC.xy / (1.82 - posC.z);
+            float dC2 = dot(uv - pC, uv - pC);
+            vec3 colC = texture2D(u_palette, vec2(fract(u + 0.5 - u_time * 0.045), 0.5)).rgb;
+            float gC = (0.00032 / (dC2 + 0.00010)) + (0.00138 / (dC2 + 0.00085));
+            accum += colC * gC;
+
+            // Commutator bracket torque Phi = [H, C]
+            if (u_phi > 0.01) {
+              float bracket = abs(sin(u_p * t - u_q * t + u_time * 0.9));
+              vec2 pPhi = 0.5 * (pH + pC);
+              float dPhi2 = dot(uv - pPhi, uv - pPhi);
+              accum += u_core * (u_phi * bracket * 0.00115 / (dPhi2 + 0.00062));
+            }
+          }
+
+          col += accum * invSteps * 2.95;
+        }
+
+        // ACES Filmic tonemapping + gentle vibrancy lift
+        col = acesFilm(col * 1.18);
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    function compile(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    }
+
+    const sliderP = document.getElementById("sliderP");
+    const sliderQ = document.getElementById("sliderQ");
+    const sliderPhi = document.getElementById("sliderPhi");
+    const valP = document.getElementById("valP");
+    const valQ = document.getElementById("valQ");
+    const valPhi = document.getElementById("valPhi");
+    const paletteSelect = document.getElementById("paletteSelect");
+    const shell = document.getElementById("shell");
+    const hudBtn = document.getElementById("hudBtn");
+    const ecoBtn = document.getElementById("ecoBtn");
+
+    let currentPalette = "springBrood";
+    let ecoMode = true; // Starts in Dell-friendly ECO mode for silky movement
+    let mx = 0.5, my = 0.5;
+    let elapsed = 0;
+
+    function applyThemeAccents(palKey) {
+      const ui = PALETTES[palKey].ui;
+      const root = document.documentElement.style;
+      root.setProperty("--accent", ui.accent);
+      root.setProperty("--violet", ui.violet);
+      root.setProperty("--ruby", ui.ruby);
+      root.setProperty("--gold", ui.gold);
+      root.setProperty("--dew", ui.dew);
+    }
+
+    if (gl) {
+      const prog = gl.createProgram();
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSource));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSource));
+      gl.linkProgram(prog);
+      gl.useProgram(prog);
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+      const aPos = gl.getAttribLocation(prog, "a_pos");
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+      const uTime    = gl.getUniformLocation(prog, "u_time");
+      const uRes     = gl.getUniformLocation(prog, "u_res");
+      const uMouse   = gl.getUniformLocation(prog, "u_mouse");
+      const uP       = gl.getUniformLocation(prog, "u_p");
+      const uQ       = gl.getUniformLocation(prog, "u_q");
+      const uPhi     = gl.getUniformLocation(prog, "u_phi");
+      const uCenter  = gl.getUniformLocation(prog, "u_center");
+      const uBg      = gl.getUniformLocation(prog, "u_bg");
+      const uCore    = gl.getUniformLocation(prog, "u_core");
+      const uRing    = gl.getUniformLocation(prog, "u_ring");
+      const uPalette = gl.getUniformLocation(prog, "u_palette");
+
+      const palTex = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, palTex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.uniform1i(uPalette, 0);
+
+      function uploadPaletteTexture(palKey) {
+        const pal = PALETTES[palKey];
+        const stops = pal.stops.map(hexToRgbArray);
+        const n = stops.length;
+        const width = 256;
+        const data = new Uint8Array(width * 4);
+        const sharp = pal.bandSharpness || 0.0;
+
+        for (let i = 0; i < width; i++) {
+          const u = i / width;
+          const scaled = u * n;
+          const idx0 = Math.floor(scaled) % n;
+          const idx1 = (idx0 + 1) % n;
+          let frac = scaled - Math.floor(scaled);
+          if (sharp > 0.01) {
+            const edge = 0.5 * sharp;
+            frac = smoothstepJS(edge, 1.0 - edge, frac);
+          }
+          const c0 = stops[idx0];
+          const c1 = stops[idx1];
+          data[i * 4 + 0] = Math.round((c0[0] + (c1[0] - c0[0]) * frac) * 255);
+          data[i * 4 + 1] = Math.round((c0[1] + (c1[1] - c0[1]) * frac) * 255);
+          data[i * 4 + 2] = Math.round((c0[2] + (c1[2] - c0[2]) * frac) * 255);
+          data[i * 4 + 3] = 255;
+        }
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, palTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+      }
+
+      uploadPaletteTexture(currentPalette);
+      applyThemeAccents(currentPalette);
+
+      window.addEventListener("pointermove", (e) => {
+        mx = e.clientX / window.innerWidth;
+        my = 1.0 - e.clientY / window.innerHeight;
+      });
+
+      sliderP.addEventListener("input", () => {
+        valP.textContent = sliderP.value;
+        updateAudioHarmonics();
+      });
+      sliderQ.addEventListener("input", () => {
+        valQ.textContent = sliderQ.value;
+        updateAudioHarmonics();
+      });
+      sliderPhi.addEventListener("input", () => {
+        valPhi.textContent = Number(sliderPhi.value).toFixed(2);
+        updateAudioHarmonics();
+      });
+      paletteSelect.addEventListener("change", (e) => {
+        currentPalette = e.target.value;
+        uploadPaletteTexture(currentPalette);
+        applyThemeAccents(currentPalette);
+      });
+
+      function drawFrame(tSec, w, h, forceCenter) {
+        const pal = PALETTES[currentPalette];
+        const hudVisible = !shell.classList.contains("hidden");
+        const cx = forceCenter ? 0.50 : ((hudVisible && window.innerWidth > 900) ? 0.68 : 0.50);
+
+        gl.viewport(0, 0, w, h);
+        gl.uniform1f(uTime, tSec);
+        gl.uniform2f(uRes, w, h);
+        gl.uniform2f(uMouse, mx, my);
+        gl.uniform1f(uP, parseFloat(sliderP.value));
+        gl.uniform1f(uQ, parseFloat(sliderQ.value));
+        gl.uniform1f(uPhi, parseFloat(sliderPhi.value));
+        gl.uniform2f(uCenter, cx, 0.50);
+        gl.uniform3fv(uBg, pal.bg);
+        gl.uniform3fv(uCore, pal.core);
+        gl.uniform3fv(uRing, pal.ring);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+
+      function save4KPNG() {
+        const prevW = canvas.width;
+        const prevH = canvas.height;
+        canvas.width = 3840;
+        canvas.height = 2160;
+        drawFrame(elapsed, 3840, 2160, true);
+
+        const link = document.createElement("a");
+        link.download = `magicicada_observatory_4k_${currentPalette}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+
+        canvas.width = prevW;
+        canvas.height = prevH;
+        gl.viewport(0, 0, prevW, prevH);
+      }
+
+      let isRecording = false;
+      function record5sLoop() {
+        if (isRecording || !canvas.captureStream) return;
+        isRecording = true;
+
+        const wasHidden = shell.classList.contains("hidden");
+        shell.classList.add("hidden");
+        statusPill.style.display = "block";
+        statusPill.textContent = "RECORDING 5s LOOP...";
+
+        const stream = canvas.captureStream(30);
+        const chunks = [];
+        const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+          ? "video/webm;codecs=vp9"
+          : "video/webm";
+        const recorder = new MediaRecorder(stream, { mimeType });
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: "video/webm" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `magicicada_observatory_5s_${currentPalette}.webm`;
+          a.click();
+          URL.revokeObjectURL(url);
+
+          if (!wasHidden) shell.classList.remove("hidden");
+          statusPill.style.display = "none";
+          isRecording = false;
+        };
+
+        recorder.start();
+        setTimeout(() => recorder.stop(), 5000);
+      }
+
+      document.getElementById("btn4K").addEventListener("click", save4KPNG);
+      document.getElementById("btnRec").addEventListener("click", record5sLoop);
+
+      function resize() {
+        const scale = ecoMode
+          ? (window.innerWidth > 1280 ? 0.80 : 0.90)
+          : Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(320, Math.floor(window.innerWidth * scale));
+        canvas.height = Math.max(240, Math.floor(window.innerHeight * scale));
+      }
+
+      function toggleEco() {
+        ecoMode = !ecoMode;
+        ecoBtn.textContent = ecoMode ? "[PERF: ECO] [E]" : "[PERF: HD] [E]";
+        ecoBtn.classList.toggle("eco-active", ecoMode);
+        ecoBtn.classList.toggle("active", !ecoMode);
+        resize();
+      }
+      ecoBtn.addEventListener("click", toggleEco);
+
+      window.addEventListener("keydown", (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const k = e.key.toLowerCase();
+        if (k === "h") toggleHUD();
+        else if (k === "e") toggleEco();
+        else if (k === "s") save4KPNG();
+        else if (k === "r") record5sLoop();
+      });
+
+      window.addEventListener("resize", resize);
+      resize();
+
+      const start = performance.now();
+      function frame(now) {
+        elapsed = (now - start) * 0.001;
+        drawFrame(elapsed, canvas.width, canvas.height, false);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function toggleHUD() {
+      const hidden = shell.classList.toggle("hidden");
+      hudBtn.textContent = hidden ? "[HUD: OFF] [H]" : "[HUD: ON] [H]";
+    }
+    hudBtn.addEventListener("click", toggleHUD);
+
+    // =========================================================================
+    // 3. TOGGLEABLE WEB AUDIO API 64.0 Hz + 65.41 Hz DRONE
+    // =========================================================================
+    let audioCtx = null;
+    let oscPilot64 = null;
+    let oscAnchorC2 = null;
+    let oscTorqueOvertone = null;
+    let masterGain = null;
+    let overtoneGain = null;
+    let audioRunning = false;
+
+    function updateAudioHarmonics() {
+      if (!audioCtx || !audioRunning) return;
+      const p = parseFloat(sliderP.value);
+      const q = parseFloat(sliderQ.value);
+      const phi = parseFloat(sliderPhi.value);
+
+      const overtoneFreq = 65.41 * (q / p);
+      oscTorqueOvertone.frequency.setTargetAtTime(overtoneFreq, audioCtx.currentTime, 0.08);
+      overtoneGain.gain.setTargetAtTime(0.01 + 0.03 * phi, audioCtx.currentTime, 0.08);
+    }
+
+    const audioBtn = document.getElementById("audioBtn");
+    audioBtn.addEventListener("click", () => {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        masterGain.gain.setTargetAtTime(0.08, audioCtx.currentTime, 0.15);
+
+        overtoneGain = audioCtx.createGain();
+        overtoneGain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+
+        oscPilot64 = audioCtx.createOscillator();
+        oscPilot64.type = "sine";
+        oscPilot64.frequency.setValueAtTime(64.0, audioCtx.currentTime);
+
+        oscAnchorC2 = audioCtx.createOscillator();
+        oscAnchorC2.type = "triangle";
+        oscAnchorC2.frequency.setValueAtTime(65.41, audioCtx.currentTime);
+
+        oscTorqueOvertone = audioCtx.createOscillator();
+        oscTorqueOvertone.type = "sine";
+        oscTorqueOvertone.frequency.setValueAtTime(65.41 * (17 / 13), audioCtx.currentTime);
+
+        oscPilot64.connect(masterGain);
+        oscAnchorC2.connect(masterGain);
+        oscTorqueOvertone.connect(overtoneGain);
+
+        masterGain.connect(audioCtx.destination);
+        overtoneGain.connect(audioCtx.destination);
+
+        oscPilot64.start();
+        oscAnchorC2.start();
+        oscTorqueOvertone.start();
+
+        audioRunning = true;
+        updateAudioHarmonics();
+        audioBtn.textContent = "[AUDIO: 64Hz + C2]";
+        audioBtn.classList.add("active");
+      } else if (audioRunning) {
+        masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
+        setTimeout(() => audioCtx.suspend(), 120);
+        audioRunning = false;
+        audioBtn.textContent = "[AUDIO: OFF]";
+        audioBtn.classList.remove("active");
+      } else {
+        audioCtx.resume();
+        masterGain.gain.setTargetAtTime(0.08, audioCtx.currentTime, 0.12);
+        audioRunning = true;
+        updateAudioHarmonics();
+        audioBtn.textContent = "[AUDIO: 64Hz + C2]";
+        audioBtn.classList.add("active");
+      }
+    });
+  </script>
+</body>
+</html>
