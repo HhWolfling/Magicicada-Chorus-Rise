@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8D Octonionic Fano Manifold — HhWolfling Observatory</title>
+  <style>
+    :root {
+      --void: #02060d;
+      --panel-bg: rgba(4, 9, 18, 0.92);
+      --border: rgba(0, 219, 235, 0.40);
+      --accent: #64ff3d;      /* Biolume Lime */
+      --violet: #ae4bec;      /* Pressure Orchid */
+      --ruby: #857aff;        /* Deep Indigo-Violet */
+      --gold: #85f5ff;        /* Abyssal Ice */
+      --dew: #00dbeb;         /* Pelagic Cyan */
+      --text: #edf8ff;
+      --muted: #b6d0e4;
+      --mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--void);
+      color: var(--text);
+      font-family: var(--mono);
+      user-select: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    .top-controls {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .top-btn {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.72);
+      transition: all 0.18s ease;
+    }
+
+    .top-btn:hover {
+      border-color: var(--violet);
+      color: #ffffff;
+      background: rgba(174, 75, 236, 0.22);
+      box-shadow: 0 0 14px rgba(174, 75, 236, 0.42);
+    }
+
+    .top-btn.active {
+      border-color: var(--violet);
+      color: #ffffff;
+      background: rgba(174, 75, 236, 0.30);
+      box-shadow: 0 0 16px rgba(174, 75, 236, 0.48);
+    }
+
+    .top-btn.eco-active {
+      border-color: rgba(100, 255, 61, 0.55);
+      color: var(--accent);
+      background: rgba(100, 255, 61, 0.10);
+    }
+
+    /* Left-docked HUD — zero heavy compositor blur for smooth veteran Dell GPU performance */
+    #hud {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      width: min(348px, calc(100vw - 36px));
+      max-height: calc(100vh - 36px);
+      overflow-y: auto;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 17px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.84), 0 0 24px rgba(0, 219, 235, 0.12);
+      transition: opacity 0.24s ease, transform 0.24s ease;
+      z-index: 10;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(174, 75, 236, 0.5) transparent;
+    }
+
+    #hud::-webkit-scrollbar {
+      width: 5px;
+    }
+    #hud::-webkit-scrollbar-thumb {
+      background: rgba(174, 75, 236, 0.45);
+      border-radius: 999px;
+    }
+
+    #hud.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-16px);
+    }
+
+    .hud-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid rgba(174, 75, 236, 0.30);
+    }
+
+    .hud-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      text-shadow: 0 0 10px rgba(100, 255, 61, 0.35);
+    }
+
+    .hud-tag {
+      font-size: 10px;
+      color: var(--dew);
+      opacity: 0.95;
+    }
+
+    .control-group {
+      margin-bottom: 10px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .val-readout {
+      color: var(--accent);
+      font-weight: 700;
+      text-shadow: 0 0 7px rgba(100, 255, 61, 0.30);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(90deg, var(--dew), var(--violet));
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--violet);
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 10px var(--violet), 0 0 6px var(--accent);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--violet);
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 10px var(--violet), 0 0 6px var(--accent);
+      cursor: pointer;
+    }
+
+    select {
+      width: 100%;
+      background: rgba(7, 11, 22, 0.98);
+      color: var(--accent);
+      border: 1px solid rgba(174, 75, 236, 0.58);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 10.5px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 10px rgba(100, 255, 61, 0.28);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .hud-btn {
+      background: rgba(174, 75, 236, 0.12);
+      border: 1px solid rgba(174, 75, 236, 0.50);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 9.5px;
+      padding: 7px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .hud-btn:hover {
+      background: rgba(174, 75, 236, 0.26);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(174, 75, 236, 0.35);
+    }
+
+    .hud-btn.active {
+      background: rgba(174, 75, 236, 0.34);
+      border-color: var(--violet);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(174, 75, 236, 0.48);
+    }
+
+    .hud-btn.gold-btn {
+      border-color: rgba(133, 245, 255, 0.52);
+      color: var(--gold);
+      background: rgba(0, 219, 235, 0.09);
+    }
+
+    .hud-btn.gold-btn:hover {
+      background: rgba(0, 219, 235, 0.22);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(0, 219, 235, 0.35);
+    }
+
+    .telemetry {
+      margin-top: 11px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+      font-size: 9.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .telemetry span {
+      color: var(--accent);
+    }
+
+    .hint-bar {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 9px;
+      color: rgba(182, 208, 228, 0.78);
+      line-height: 1.5;
+    }
+
+    #status-pill {
+      display: none;
+      position: fixed;
+      bottom: 64px;
+      right: 16px;
+      z-index: 25;
+      background: rgba(174, 75, 236, 0.92);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      box-shadow: 0 0 18px rgba(174, 75, 236, 0.55);
+    }
+
+    /* Floating Engine Switcher Pill */
+    .engine-pill {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 6px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.78);
+      transition: opacity 0.2s ease;
+    }
+
+    .engine-pill a {
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--dew);
+      padding: 5px 10px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .engine-pill a:hover {
+      color: #ffffff;
+      background: rgba(174, 75, 236, 0.24);
+    }
+
+    .engine-pill a.active {
+      color: #ffffff;
+      background: rgba(174, 75, 236, 0.36);
+      border: 1px solid var(--violet);
+      box-shadow: 0 0 12px rgba(174, 75, 236, 0.45);
+    }
+
+    #error-box {
+      display: none;
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      right: 20px;
+      background: rgba(40, 0, 15, 0.95);
+      border: 1px solid #ff1453;
+      color: #ffb3d9;
+      padding: 16px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      z-index: 99;
+    }
+
+    @media (max-width: 900px) {
+      #hud { top: 58px; }
+      .engine-pill {
+        left: 16px;
+        right: 16px;
+        justify-content: center;
+        border-radius: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="glcanvas"></canvas>
+
+  <div class="top-controls">
+    <button id="btn-eco" class="top-btn eco-active" type="button" title="Toggle smooth Dell ECO mode vs full HD [E]">[PERF: ECO] [E]</button>
+    <button id="btn-hum" class="top-btn" type="button" title="Optional ultra-low abyssal C1/C2 sub-hum [M]">[HUM: OFF]</button>
+    <button id="toggle-hud-btn" class="top-btn" type="button" title="Press H to toggle HUD">HUD [H]</button>
+  </div>
+
+  <div id="status-pill"></div>
+
+  <nav class="engine-pill" id="enginePill" aria-label="Engine Switcher">
+    <a href="./index.html">Portal</a>
+    <a href="./prime_torus_webgl.html">T² Torus</a>
+    <a class="active" href="./octonionic_shader_webgl.html">8D Octonion</a>
+    <a href="./sri_meru_octonion_webgl.html">Sri Meru</a>
+    <a href="./kuramoto_sisterbrood_webgl.html">Kuramoto</a>
+  </nav>
+
+  <div id="hud">
+    <div class="hud-header">
+      <span class="hud-title">8D Octonion Fano</span>
+      <span class="hud-tag">O = x₀ + &Sigma;xᵢeᵢ</span>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>u_p · Primary Prime Brood</span>
+        <span id="val-p" class="val-readout">13</span>
+      </div>
+      <input type="range" id="slider-p" min="1" max="31" step="1" value="13" />
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>u_q · Secondary Prime Brood</span>
+        <span id="val-q" class="val-readout">17</span>
+      </div>
+      <input type="range" id="slider-q" min="1" max="37" step="1" value="17" />
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>u_τ · Fano Phase Velocity</span>
+        <span id="val-tau" class="val-readout">0.65</span>
+      </div>
+      <input type="range" id="slider-tau" min="0.00" max="1.00" step="0.01" value="0.65" />
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>Rim Density Scale</span>
+        <span id="val-density" class="val-readout">1.00</span>
+      </div>
+      <input type="range" id="slider-density" min="0.30" max="2.00" step="0.05" value="1.00" />
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>Color Palette</span>
+      </div>
+      <select id="palette-select">
+        <option value="hadal" selected>Hadal Bioluminescence (Abyssal Neon)</option>
+        <option value="bubblegum">Cosmic Bubblegum (Periwinkle / Violet)</option>
+        <option value="prismaticBleed">Prismatic Bleed (9-Stop Vivid)</option>
+        <option value="springBrood">Spring Brood (Chartreuse / Ruby / Plum)</option>
+        <option value="rainbow">Magic Rainbow (Slinky Vivid)</option>
+        <option value="frosting">Torus Frosting (Pastel Glaze)</option>
+        <option value="mineral">Mineral Glow (365nm UV Lab)</option>
+        <option value="classic">Classic Observatory (Cyan / Magenta / Gold)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>Fluid Render Mode</span>
+      </div>
+      <select id="mode-select">
+        <option value="0" selected>Opalescent Soap-Film (Iridescent Ghost)</option>
+        <option value="1">Ectoplasmic Veil (Classic Ghost, Upgraded)</option>
+        <option value="2">Ctenophore Biolume (Jellyfish Float)</option>
+        <option value="3">365nm Phantom Quartz (UV Mist)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>Galactic Starfield</span>
+      </div>
+      <select id="stars-select">
+        <option value="subtle" selected>Subtle Prime Twinkle</option>
+        <option value="cosmos">Deep Glitter Cosmos</option>
+        <option value="off">Pure Void (Off)</option>
+      </select>
+    </div>
+
+    <div class="btn-row">
+      <button id="btn-orbit" class="hud-btn active" type="button">Auto-Orbit [C]</button>
+      <button id="btn-reset" class="hud-btn" type="button">Reset View [0]</button>
+    </div>
+
+    <div class="btn-row">
+      <button id="btn-4k" class="hud-btn gold-btn" type="button">Save 4K PNG [S]</button>
+      <button id="btn-rec" class="hud-btn gold-btn" type="button">Record 5s [R]</button>
+    </div>
+
+    <div class="telemetry">
+      <div>Fano Triads: <span>7 Oriented Cycles</span> | &Omega; = 0</div>
+      <div>Optical Mode: <span id="tele-mode">Thin-Film Iridescent Ghost</span></div>
+    </div>
+
+    <div class="hint-bar">
+      Drag: Orbit · Scroll: Zoom<br />
+      [H] HUD · [E] ECO/HD · [C] Orbit · [M] Sub-Hum · [S] 4K · [R] 5s · [0] Reset
+    </div>
+  </div>
+
+  <div id="error-box"></div>
+
+  <script id="vs" type="x-shader/x-vertex">
+    attribute vec2 a_position;
+    void main() {
+      gl_Position = vec4(a_position, 0.0, 1.0);
+    }
+  </script>
+
+  <script id="fs" type="x-shader/x-fragment">
+    #ifdef GL_ES
+    precision highp float;
+    #endif
+
+    uniform vec2  u_resolution;
+    uniform float u_time;
+    uniform float u_p;
+    uniform float u_q;
+    uniform float u_tau;
+    uniform float u_density_scale;
+    uniform vec2  u_orbit;
+    uniform float u_zoom;
+    uniform float u_cam_shift;
+    uniform int   u_mode;
+    uniform float u_stars;
+    uniform float u_eco;
+
+    uniform vec3  u_bg;
+    uniform vec3  u_accent;
+    uniform vec3  u_rim_tint;
+    uniform sampler2D u_palette;
+
+    mat2 rot2D(float a) {
+      float s = sin(a);
+      float c = cos(a);
+      return mat2(c, -s, s, c);
+    }
+
+    // ACES Filmic tone mapping: keeps translucent neons & reds luminous, never chalky whiteout
+    vec3 acesFilm(vec3 x) {
+      float a = 2.51;
+      float b = 0.03;
+      float c = 2.43;
+      float d = 0.59;
+      float e = 0.14;
+      return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+    }
+
+    // 3D-orbiting octahedral starfield dust with staggered prime-period twinkle
+    float hash21(vec2 p) {
+      p = fract(p * vec2(234.34, 435.345));
+      p += dot(p, p + 34.23);
+      return fract(p.x * p.y);
+    }
+
+    vec2 octEncode(vec3 n) {
+      n /= (abs(n.x) + abs(n.y) + abs(n.z));
+      if (n.z < 0.0) {
+        vec2 s = vec2(n.x >= 0.0 ? 1.0 : -1.0, n.y >= 0.0 ? 1.0 : -1.0);
+        n.xy = (1.0 - abs(n.yx)) * s;
+      }
+      return n.xy;
+    }
+
+    vec3 starfield3D(vec3 dir, float t, float intensity) {
+      if (intensity <= 0.001) return vec3(0.0);
+      vec2 oct = octEncode(normalize(dir)) * 22.0;
+      vec2 id = floor(oct);
+      vec2 gv = fract(oct) - 0.5;
+      float rnd = hash21(id);
+      if (rnd < 0.87) return vec3(0.0);
+
+      vec2 offs = vec2(hash21(id + 17.3), hash21(id + 31.7)) - 0.5;
+      float d = length(gv - offs * 0.62);
+      // Staggered prime twinkle periods: 5s, 7s, 11s, 13s
+      float primeFreq = (rnd > 0.96) ? 1.2566 : ((rnd > 0.93) ? 0.8976 : ((rnd > 0.90) ? 0.5712 : 0.4833));
+      float twinkle = 0.32 + 0.68 * pow(0.5 + 0.5 * sin(t * primeFreq + rnd * 62.83), 2.2);
+
+      float core = smoothstep(0.085, 0.0, d);
+      float glint = (rnd > 0.965)
+        ? (exp(-abs(gv.x - offs.x * 0.62) * 38.0) * exp(-abs(gv.y - offs.y * 0.62) * 7.5)
+         + exp(-abs(gv.y - offs.y * 0.62) * 38.0) * exp(-abs(gv.x - offs.x * 0.62) * 7.5)) * 0.42
+        : 0.0;
+
+      vec3 tint = texture2D(u_palette, vec2(fract(rnd * 9.13), 0.5)).rgb;
+      vec3 col = mix(vec3(0.94, 0.97, 1.0), tint, 0.42);
+      return col * (core + glint) * twinkle * intensity * 0.68;
+    }
+
+    // SACRED CORE: 8D Octonionic Fano Field Isosurface (exact math preserved!)
+    // Returns vec2(exact_d, triad_sum) so volumetric coloring reads Fano triad tension without altering geometry.
+    vec2 octonionFanoFieldEx(vec3 pos) {
+      float pFreq = (u_p > 0.0) ? u_p : 13.0;
+      float qFreq = (u_q > 0.0) ? u_q : 17.0;
+      float tVel  = u_time * (0.45 + 0.95 * clamp(u_tau, 0.0, 1.0));
+
+      float x0 = length(pos) - 1.2;
+      float x1 = pos.x * cos(tVel * 0.4 + pFreq * 0.1);
+      float x2 = pos.y * sin(tVel * 0.4 + qFreq * 0.1);
+      float x3 = pos.z * cos(tVel * 0.3);
+      float x4 = sin(pos.x * (pFreq / 13.0) + tVel);
+      float x5 = cos(pos.y * (qFreq / 17.0) - tVel);
+      float x6 = sin(pos.z * 1.5);
+      float x7 = cos(length(pos.xy) * 3.0 - tVel * 0.5);
+
+      // Oriented Fano Triads: (1,2,3), (1,4,5), (1,7,6), (2,4,6), (2,5,7), (3,4,7), (3,6,5)
+      float t1 = (x1 * x2 - x3) + (x1 * x4 - x5);
+      float t2 = (x1 * x7 - x6) + (x2 * x4 - x6);
+      float t3 = (x2 * x5 - x7) + (x3 * x4 - x7);
+      float t4 = (x3 * x6 - x5);
+      float triadSum = t1 + t2 + t3 + t4;
+
+      float norm8D = sqrt(x0*x0 + x1*x1 + x2*x2 + x3*x3 + x4*x4 + x5*x5 + x6*x6 + x7*x7);
+      float d = abs(norm8D - 1.8) + 0.05 * triadSum;
+      return vec2(d, triadSum);
+    }
+
+    // Single post-loop normal evaluation for crisp thin-film iridescence at near-zero GPU cost
+    vec3 calcNormal(vec3 p) {
+      vec2 e = vec2(0.015, 0.0);
+      float dx = octonionFanoFieldEx(p + e.xyy).x - octonionFanoFieldEx(p - e.xyy).x;
+      float dy = octonionFanoFieldEx(p + e.yxy).x - octonionFanoFieldEx(p - e.yxy).x;
+      float dz = octonionFanoFieldEx(p + e.yyx).x - octonionFanoFieldEx(p - e.yyx).x;
+      return normalize(vec3(dx, dy, dz) + 1e-5);
+    }
+
+    void main() {
+      vec2 st = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / u_resolution.y;
+
+      // Dynamic camera offset: shifts right of HUD when open, dead-centers when HUD hidden or 4K PNG
+      // Mode 2 (Ctenophore Biolume / Jellyfish Float) adds a calm rhythmic deep-sea buoyant float
+      float floatY = (u_mode == 2) ? (0.11 * sin(u_time * 1.18)) : 0.0;
+      vec3 ro = vec3(u_cam_shift, floatY, 3.2 * u_zoom);
+      vec3 rd = normalize(vec3(st, -1.0));
+
+      // Orbit rotation around field center
+      mat2 rPitch = rot2D(u_orbit.y);
+      mat2 rYaw   = rot2D(u_orbit.x);
+      ro.yz = rPitch * ro.yz;
+      ro.xz = rYaw   * ro.xz;
+      rd.yz = rPitch * rd.yz;
+      rd.xz = rYaw   * rd.xz;
+
+      // Deep obsidian backdrop + subtle abyssal radial vignette + 3D prime-twinkle starfield
+      float vig = clamp(1.0 - dot(st, st) * 0.45, 0.25, 1.0);
+      vec3 color = u_bg * (0.72 + 0.28 * vig);
+      color += starfield3D(rd, u_time, u_stars);
+
+      // DELL-TURBO BOUNDING SPHERE CHECK (verified max field radius = 2.98 -> R_bound = 3.25)
+      // Empty sky pixels skip all 64 raymarch steps cleanly!
+      float R_bound = 3.25;
+      float b = dot(ro, rd);
+      float c = dot(ro, ro) - R_bound * R_bound;
+      float h = b * b - c;
+
+      if (h >= 0.0) {
+        float sqrtH = sqrt(h);
+        float t = max(0.0, -b - sqrtH);
+        float tEnd = min(-b + sqrtH, t + 6.5);
+
+        float density = 0.0;
+        vec3 volCol = vec3(0.0);
+        float peakWeight = 0.0;
+        vec3 peakPos = vec3(0.0);
+        float peakTriad = 0.0;
+        float ctenoGlow = 0.0;
+
+        float minStep = (u_eco > 0.5) ? 0.026 : 0.020;
+
+        for (int i = 0; i < 64; i++) {
+          vec3 p = ro + rd * t;
+          vec2 fd = octonionFanoFieldEx(p);
+          float d = fd.x;
+          float triad = fd.y;
+
+          if (d < 0.20) {
+            float sharp = (u_mode == 3) ? 23.0 : 17.5;
+            float w = exp(-abs(d) * sharp) * u_density_scale * 0.056;
+            density += w;
+
+            // True volumetric multi-stop palette index: depth + radial shell + Fano triad tension
+            float rShell = length(p) * 0.34;
+            float uPal = fract(rShell + triad * 0.085 - u_time * 0.045);
+            vec3 stepCol = texture2D(u_palette, vec2(uPal, 0.5)).rgb;
+
+            if (u_mode == 2) {
+              // Ctenophore Biolume (Jellyfish Float): travelling cilia comb-row waves along 7 Fano triads
+              float ciliaWave = 0.5 + 0.5 * sin(triad * 4.8 + length(p.xy) * 4.2 - u_time * 3.4);
+              float ciliaPulse = pow(ciliaWave, 3.6);
+              ctenoGlow += w * ciliaPulse;
+              stepCol = mix(stepCol * 0.85, mix(stepCol, u_accent, 0.55) * 1.75, ciliaPulse);
+            } else if (u_mode == 3) {
+              // 365nm Phantom Quartz: smoky obsidian body + bright UV mineral fluorescence on dense intersections
+              float vein = smoothstep(0.18, 1.35, abs(triad));
+              stepCol = mix(stepCol * 0.38, stepCol * 1.65, vein);
+            }
+
+            volCol += stepCol * w;
+
+            if (w > peakWeight) {
+              peakWeight = w;
+              peakPos = p;
+              peakTriad = triad;
+            }
+          }
+
+          t += max(d * 0.16, minStep);
+          if (t > tEnd) break;
+        }
+
+        if (density > 0.001) {
+          vec3 fluid = volCol * 1.22;
+
+          if (u_mode == 0) {
+            // MODE 0: OPALESCENT SOAP-FILM (THIN-FILM IRIDESCENT GHOST)
+            // Optical Path Difference: Delta = 2 * n * d * cos(theta_t) + lambda / 2
+            vec3 N = calcNormal(peakPos);
+            float NdotV = clamp(abs(dot(N, -rd)), 0.0, 1.0);
+            float fresnel = pow(1.0 - NdotV, 2.05);
+
+            float nFilm = 1.38;
+            float dFilm = 0.66 + 0.16 * sin(peakTriad * 1.25 + u_time * 0.38);
+            float opd = 2.0 * nFilm * dFilm * NdotV + 0.5;
+            vec3 thinFilm = 0.5 + 0.5 * cos(6.2831853 * (opd + vec3(0.0, 0.33, 0.67)));
+
+            // Blend rich translucent fluid body with shimmering dichroic soap-film rims
+            float veil = clamp(density, 0.0, 1.4);
+            vec3 iridRim = mix(thinFilm, u_rim_tint, 0.24) * fresnel * (0.48 + 0.85 * veil);
+            fluid = mix(fluid, fluid * (0.72 + 0.65 * thinFilm), 0.38) + iridRim;
+            fluid += u_accent * pow(clamp(density - 0.58, 0.0, 1.0), 2.0) * 0.85;
+            fluid += vec3(0.98, 0.99, 1.0) * pow(clamp(density - 1.08, 0.0, 1.0), 3.6) * 0.62;
+
+          } else if (u_mode == 1) {
+            // MODE 1: ECTOPLASMIC VEIL (CLASSIC GHOST, UPGRADED)
+            fluid *= 1.08;
+            fluid += u_accent * pow(clamp(density - 0.52, 0.0, 1.0), 2.0) * 0.95;
+            fluid += vec3(1.0) * pow(clamp(density - 1.05, 0.0, 1.0), 4.0) * 0.72;
+
+          } else if (u_mode == 2) {
+            // MODE 2: CTENOPHORE BIOLUME (JELLYFISH FLOAT)
+            vec3 N = calcNormal(peakPos);
+            float NdotV = clamp(abs(dot(N, -rd)), 0.0, 1.0);
+            float bellRim = pow(1.0 - NdotV, 2.3);
+            fluid += u_rim_tint * bellRim * clamp(density, 0.0, 1.2) * 0.75;
+            fluid += u_accent * clamp(ctenoGlow, 0.0, 1.4) * 1.15;
+            fluid += vec3(0.92, 1.0, 0.98) * pow(clamp(ctenoGlow - 0.25, 0.0, 1.0), 2.4) * 0.70;
+
+          } else {
+            // MODE 3: 365nm PHANTOM QUARTZ (UV MIST + EDGE BLEED)
+            vec3 N = calcNormal(peakPos);
+            float NdotV = clamp(abs(dot(N, -rd)), 0.0, 1.0);
+            float uvRim = pow(1.0 - NdotV, 1.75);
+            fluid = fluid * 1.18 + u_rim_tint * uvRim * clamp(density, 0.0, 1.3) * 0.92;
+            fluid += u_accent * pow(clamp(density - 0.45, 0.0, 1.0), 1.9) * 1.10;
+          }
+
+          color += fluid;
+        }
+      }
+
+      color = acesFilm(color * 1.15);
+      gl_FragColor = vec4(color, 1.0);
+    }
+  </script>
+
+  <script>
+    // =========================================================================
+    // 1. HhWolfling / LyMora SHARED PALETTE REGISTRY (Zero-Mud Cyclic Stops)
+    // =========================================================================
+    const PALETTES = {
+      hadal: {
+        bg: [0.008, 0.022, 0.048],
+        accent: [0.392, 1.0, 0.239],     // Biolume Lime (#64FF3D)
+        rim: [0.0, 0.859, 0.922],        // Pelagic Cyan (#00DBEB)
+        bandSharpness: 0.0,
+        stops: ["#85F5FF", "#00DBEB", "#00C7A2", "#64FF3D", "#2BC700", "#00B0EB", "#857AFF", "#AE4BEC"],
+        ui: { void: "#02060d", accent: "#64ff3d", violet: "#ae4bec", ruby: "#857aff", gold: "#85f5ff", dew: "#00dbeb" }
+      },
+      bubblegum: {
+        bg: [0.018, 0.014, 0.040],
+        accent: [0.0, 1.0, 1.0],
+        rim: [0.831, 0.0, 1.0],
+        bandSharpness: 0.0,
+        stops: ["#99A3FF", "#00C0FF", "#00FFFF", "#C48AFF", "#D400FF"],
+        ui: { void: "#05050a", accent: "#00ffff", violet: "#d400ff", ruby: "#c48aff", gold: "#99a3ff", dew: "#00c0ff" }
+      },
+      prismaticBleed: {
+        bg: [0.016, 0.012, 0.034],
+        accent: [1.0, 0.682, 0.0],
+        rim: [0.831, 0.0, 1.0],
+        bandSharpness: 0.0,
+        stops: ["#99A3FF", "#00C0FF", "#00FFBF", "#00FF00", "#96FF00", "#FFAE00", "#FF1453", "#FF00C0", "#D400FF"],
+        ui: { void: "#05040a", accent: "#00ffbf", violet: "#d400ff", ruby: "#ff1453", gold: "#ffae00", dew: "#00c0ff" }
+      },
+      springBrood: {
+        bg: [0.022, 0.008, 0.038],
+        accent: [0.588, 1.0, 0.0],
+        rim: [1.0, 0.078, 0.325],
+        bandSharpness: 0.0,
+        stops: ["#96FF00", "#FFD447", "#FF1453", "#B8005C", "#D400FF", "#00F5C8"],
+        ui: { void: "#06020a", accent: "#96ff00", violet: "#d400ff", ruby: "#ff1453", gold: "#ffd447", dew: "#00f5c8" }
+      },
+      rainbow: {
+        bg: [0.018, 0.018, 0.036],
+        accent: [1.0, 0.682, 0.0],
+        rim: [1.0, 0.0, 0.753],
+        bandSharpness: 0.0,
+        stops: ["#00C0FF", "#00EDF5", "#00FF00", "#96FF00", "#FFAE00", "#FF70B8", "#FF00C0", "#CB00EB"],
+        ui: { void: "#05050a", accent: "#96ff00", violet: "#cb00eb", ruby: "#ff00c0", gold: "#ffae00", dew: "#00edf5" }
+      },
+      frosting: {
+        bg: [0.022, 0.015, 0.044],
+        accent: [0.773, 1.0, 0.678],
+        rim: [1.0, 0.561, 0.906],
+        bandSharpness: 0.0,
+        stops: ["#B8EEFF", "#62C4F5", "#BD66FF", "#FF8FE7", "#FF4DAF", "#C5FFAD"],
+        ui: { void: "#06050c", accent: "#c5ffad", violet: "#bd66ff", ruby: "#ff4daf", gold: "#ff8fe7", dew: "#62c4f5" }
+      },
+      mineral: {
+        bg: [0.008, 0.006, 0.018],
+        accent: [1.0, 0.384, 0.0],
+        rim: [1.0, 0.169, 0.839],
+        bandSharpness: 0.62,
+        stops: ["#00E5FF", "#2BFF0A", "#FF6200", "#FF4271", "#FF2BD6", "#B026FF"],
+        ui: { void: "#020205", accent: "#2bff0a", violet: "#b026ff", ruby: "#ff2bd6", gold: "#ff6200", dew: "#00e5ff" }
+      },
+      classic: {
+        bg: [0.018, 0.018, 0.038],
+        accent: [1.0, 0.843, 0.0],
+        rim: [0.0, 1.0, 0.8],
+        bandSharpness: 0.0,
+        stops: ["#00FFCC", "#FF007F", "#FFD700"],
+        ui: { void: "#05050a", accent: "#00ffcc", violet: "#ff007f", ruby: "#ff007f", gold: "#ffd700", dew: "#00ffcc" }
+      }
+    };
+
+    const MODE_LABELS = [
+      "Thin-Film Iridescent Ghost",
+      "Ectoplasmic Liquid Veil",
+      "Ctenophore Biolume Float",
+      "365nm Phantom Quartz UV"
+    ];
+
+    function hexToRgbArray(hex) {
+      const clean = hex.replace("#", "");
+      return [
+        parseInt(clean.slice(0, 2), 16) / 255,
+        parseInt(clean.slice(2, 4), 16) / 255,
+        parseInt(clean.slice(4, 6), 16) / 255
+      ];
+    }
+
+    function smoothstepJS(edge0, edge1, x) {
+      const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+      return t * t * (3 - 2 * t);
+    }
+
+    // =========================================================================
+    // 2. WEBGL SETUP & PALETTE TEXTURE PIPELINE
+    // =========================================================================
+    const canvas = document.getElementById("glcanvas");
+    const gl = canvas.getContext("webgl", { preserveDrawingBuffer: true, antialias: false }) ||
+               canvas.getContext("experimental-webgl", { preserveDrawingBuffer: true });
+    const errorBox = document.getElementById("error-box");
+    const statusPill = document.getElementById("status-pill");
+    const enginePill = document.getElementById("enginePill");
+
+    function showError(msg) {
+      errorBox.style.display = "block";
+      errorBox.textContent = msg;
+    }
+
+    if (!gl) {
+      showError("WebGL is not supported or disabled in this browser.");
+    }
+
+    function compileShader(type, source) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        const log = gl.getShaderInfoLog(shader);
+        gl.deleteShader(shader);
+        throw new Error("Shader compile error:\n" + log);
+      }
+      return shader;
+    }
+
+    let program;
+    try {
+      const vs = compileShader(gl.VERTEX_SHADER, document.getElementById("vs").textContent);
+      const fs = compileShader(gl.FRAGMENT_SHADER, document.getElementById("fs").textContent);
+      program = gl.createProgram();
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        throw new Error("Program link error:\n" + gl.getProgramInfoLog(program));
+      }
+      gl.useProgram(program);
+    } catch (err) {
+      showError(err.message);
+    }
+
+    const posBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+      gl.STATIC_DRAW
+    );
+
+    const aPos = gl.getAttribLocation(program, "a_position");
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    const uResolution = gl.getUniformLocation(program, "u_resolution");
+    const uTime       = gl.getUniformLocation(program, "u_time");
+    const uP          = gl.getUniformLocation(program, "u_p");
+    const uQ          = gl.getUniformLocation(program, "u_q");
+    const uTau        = gl.getUniformLocation(program, "u_tau");
+    const uDensity    = gl.getUniformLocation(program, "u_density_scale");
+    const uOrbit      = gl.getUniformLocation(program, "u_orbit");
+    const uZoom       = gl.getUniformLocation(program, "u_zoom");
+    const uCamShift   = gl.getUniformLocation(program, "u_cam_shift");
+    const uMode       = gl.getUniformLocation(program, "u_mode");
+    const uStars      = gl.getUniformLocation(program, "u_stars");
+    const uEco        = gl.getUniformLocation(program, "u_eco");
+    const uBg         = gl.getUniformLocation(program, "u_bg");
+    const uAccent     = gl.getUniformLocation(program, "u_accent");
+    const uRimTint    = gl.getUniformLocation(program, "u_rim_tint");
+    const uPalette    = gl.getUniformLocation(program, "u_palette");
+
+    const palTex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, palTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.uniform1i(uPalette, 0);
+
+    const state = {
+      p: 13.0,
+      q: 17.0,
+      tau: 0.65,
+      density: 1.00,
+      palette: "hadal",
+      mode: 0,
+      stars: 0.72,
+      ecoMode: true,
+      yaw: 0.0,
+      pitch: 0.0,
+      zoom: 1.0,
+      autoOrbit: true,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      elapsed: 0
+    };
+
+    function applyThemeAccents(palKey) {
+      const ui = PALETTES[palKey].ui;
+      const root = document.documentElement.style;
+      root.setProperty("--void", ui.void);
+      root.setProperty("--accent", ui.accent);
+      root.setProperty("--violet", ui.violet);
+      root.setProperty("--ruby", ui.ruby);
+      root.setProperty("--gold", ui.gold);
+      root.setProperty("--dew", ui.dew);
+    }
+
+    function uploadPaletteTexture(palKey, sharpMode) {
+      const pal = PALETTES[palKey];
+      const stops = pal.stops.map(hexToRgbArray);
+      const n = stops.length;
+      const width = 256;
+      const data = new Uint8Array(width * 4);
+      const sharp = sharpMode ? Math.max(pal.bandSharpness || 0.0, 0.64) : (pal.bandSharpness || 0.0);
+
+      for (let i = 0; i < width; i++) {
+        const u = i / width;
+        const scaled = u * n;
+        const idx0 = Math.floor(scaled) % n;
+        const idx1 = (idx0 + 1) % n;
+        let frac = scaled - Math.floor(scaled);
+        if (sharp > 0.01) {
+          const edge = 0.5 * sharp;
+          frac = smoothstepJS(edge, 1.0 - edge, frac);
+        }
+        const c0 = stops[idx0];
+        const c1 = stops[idx1];
+        data[i * 4 + 0] = Math.round((c0[0] + (c1[0] - c0[0]) * frac) * 255);
+        data[i * 4 + 1] = Math.round((c0[1] + (c1[1] - c0[1]) * frac) * 255);
+        data[i * 4 + 2] = Math.round((c0[2] + (c1[2] - c0[2]) * frac) * 255);
+        data[i * 4 + 3] = 255;
+      }
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, palTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    }
+
+    uploadPaletteTexture(state.palette, state.mode === 3);
+    applyThemeAccents(state.palette);
+
+    // =========================================================================
+    // 3. OPTIONAL ULTRA-LOW ABYSSAL SUB-HUM (SILENT BY DEFAULT)
+    //    C1 (32.70 Hz) + C2 (65.41 Hz) + Warm Low-Pass Filtered Fano Breathing
+    // =========================================================================
+    let audioCtx = null;
+    let masterGain = null;
+    let oscC1 = null;
+    let oscC2 = null;
+    let oscFano = null;
+    let lfo = null;
+    let lfoGain = null;
+    let filter = null;
+    let humActive = false;
+
+    const btnHum = document.getElementById("btn-hum");
+
+    function updateHumTuning() {
+      if (!audioCtx || !humActive) return;
+      const now = audioCtx.currentTime;
+      // Keep the third voice deep and warm (one octave down around 49–108 Hz)
+      const ratio = Math.min(2.2, Math.max(0.55, state.q / Math.max(1.0, state.p)));
+      const fanoFreq = 49.0 * ratio;
+      oscFano.frequency.setTargetAtTime(fanoFreq, now, 0.18);
+      lfo.frequency.setTargetAtTime(0.08 + state.tau * 0.22, now, 0.25);
+      filter.frequency.setTargetAtTime(140.0 + state.tau * 110.0, now, 0.25);
+    }
+
+    function toggleHum() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+
+        filter = audioCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(195.0, audioCtx.currentTime);
+        filter.Q.setValueAtTime(1.2, audioCtx.currentTime);
+
+        oscC1 = audioCtx.createOscillator();
+        oscC1.type = "sine";
+        oscC1.frequency.setValueAtTime(32.703, audioCtx.currentTime); // C1 abyssal sub
+
+        oscC2 = audioCtx.createOscillator();
+        oscC2.type = "sine";
+        oscC2.frequency.setValueAtTime(65.406, audioCtx.currentTime); // C2 repo anchor
+
+        oscFano = audioCtx.createOscillator();
+        oscFano.type = "triangle";
+        oscFano.frequency.setValueAtTime(64.0, audioCtx.currentTime); // Pilot / Fano harmonic
+
+        const g1 = audioCtx.createGain(); g1.gain.value = 0.55;
+        const g2 = audioCtx.createGain(); g2.gain.value = 0.35;
+        const g3 = audioCtx.createGain(); g3.gain.value = 0.16;
+
+        // Gentle jellyfish breathing LFO on filter cutoff
+        lfo = audioCtx.createOscillator();
+        lfo.type = "sine";
+        lfo.frequency.setValueAtTime(0.18, audioCtx.currentTime);
+        lfoGain = audioCtx.createGain();
+        lfoGain.gain.setValueAtTime(38.0, audioCtx.currentTime);
+        lfo.connect(lfoGain);
+        lfoGain.connect(filter.frequency);
+
+        oscC1.connect(g1); g1.connect(filter);
+        oscC2.connect(g2); g2.connect(filter);
+        oscFano.connect(g3); g3.connect(filter);
+        filter.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+
+        oscC1.start();
+        oscC2.start();
+        oscFano.start();
+        lfo.start();
+
+        humActive = true;
+        updateHumTuning();
+        masterGain.gain.setTargetAtTime(0.075, audioCtx.currentTime, 0.45);
+        btnHum.textContent = "[HUM: ABYSSAL C1/C2]";
+        btnHum.classList.add("active");
+      } else if (humActive) {
+        masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.18);
+        setTimeout(() => audioCtx.suspend(), 260);
+        humActive = false;
+        btnHum.textContent = "[HUM: OFF]";
+        btnHum.classList.remove("active");
+      } else {
+        audioCtx.resume();
+        humActive = true;
+        updateHumTuning();
+        masterGain.gain.setTargetAtTime(0.075, audioCtx.currentTime, 0.35);
+        btnHum.textContent = "[HUM: ABYSSAL C1/C2]";
+        btnHum.classList.add("active");
+      }
+    }
+
+    btnHum.addEventListener("click", toggleHum);
+
+    // =========================================================================
+    // 4. UI WIRING, ECO MODE, 4K PNG & 5s LOOP CAPTURE
+    // =========================================================================
+    const sliderP       = document.getElementById("slider-p");
+    const sliderQ       = document.getElementById("slider-q");
+    const sliderTau     = document.getElementById("slider-tau");
+    const sliderDensity = document.getElementById("slider-density");
+    const valP          = document.getElementById("val-p");
+    const valQ          = document.getElementById("val-q");
+    const valTau        = document.getElementById("val-tau");
+    const valDensity    = document.getElementById("val-density");
+    const paletteSelect = document.getElementById("palette-select");
+    const modeSelect    = document.getElementById("mode-select");
+    const starsSelect   = document.getElementById("stars-select");
+    const teleMode      = document.getElementById("tele-mode");
+    const btnOrbit      = document.getElementById("btn-orbit");
+    const btnReset      = document.getElementById("btn-reset");
+    const btn4K         = document.getElementById("btn-4k");
+    const btnRec        = document.getElementById("btn-rec");
+    const btnEco        = document.getElementById("btn-eco");
+    const hud           = document.getElementById("hud");
+    const toggleHudBtn  = document.getElementById("toggle-hud-btn");
+
+    sliderP.addEventListener("input", (e) => {
+      state.p = parseFloat(e.target.value);
+      valP.textContent = state.p.toFixed(0);
+      updateHumTuning();
+    });
+    sliderQ.addEventListener("input", (e) => {
+      state.q = parseFloat(e.target.value);
+      valQ.textContent = state.q.toFixed(0);
+      updateHumTuning();
+    });
+    sliderTau.addEventListener("input", (e) => {
+      state.tau = parseFloat(e.target.value);
+      valTau.textContent = state.tau.toFixed(2);
+      updateHumTuning();
+    });
+    sliderDensity.addEventListener("input", (e) => {
+      state.density = parseFloat(e.target.value);
+      valDensity.textContent = state.density.toFixed(2);
+    });
+    paletteSelect.addEventListener("change", (e) => {
+      state.palette = e.target.value;
+      uploadPaletteTexture(state.palette, state.mode === 3);
+      applyThemeAccents(state.palette);
+    });
+    modeSelect.addEventListener("change", (e) => {
+      state.mode = parseInt(e.target.value, 10);
+      teleMode.textContent = MODE_LABELS[state.mode];
+      uploadPaletteTexture(state.palette, state.mode === 3);
+    });
+    starsSelect.addEventListener("change", (e) => {
+      const m = e.target.value;
+      state.stars = (m === "off") ? 0.0 : ((m === "subtle") ? 0.72 : 1.45);
+    });
+
+    function toggleAutoOrbit() {
+      state.autoOrbit = !state.autoOrbit;
+      btnOrbit.classList.toggle("active", state.autoOrbit);
+    }
+
+    function resetView() {
+      state.yaw = 0.0;
+      state.pitch = 0.0;
+      state.zoom = 1.0;
+    }
+
+    function toggleHUD() {
+      hud.classList.toggle("hidden");
+    }
+
+    function resize() {
+      const scale = state.ecoMode
+        ? (window.innerWidth > 1280 ? 0.78 : 0.88)
+        : Math.min(window.devicePixelRatio || 1, 2);
+      const width = Math.max(320, Math.floor(window.innerWidth * scale));
+      const height = Math.max(240, Math.floor(window.innerHeight * scale));
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+    }
+
+    function toggleEco() {
+      state.ecoMode = !state.ecoMode;
+      btnEco.textContent = state.ecoMode ? "[PERF: ECO] [E]" : "[PERF: HD] [E]";
+      btnEco.classList.toggle("eco-active", state.ecoMode);
+      btnEco.classList.toggle("active", !state.ecoMode);
+      resize();
+    }
+
+    btnOrbit.addEventListener("click", toggleAutoOrbit);
+    btnReset.addEventListener("click", resetView);
+    toggleHudBtn.addEventListener("click", toggleHUD);
+    btnEco.addEventListener("click", toggleEco);
+
+    canvas.addEventListener("pointerdown", (e) => {
+      state.dragging = true;
+      state.lastX = e.clientX;
+      state.lastY = e.clientY;
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!state.dragging) return;
+      const dx = e.clientX - state.lastX;
+      const dy = e.clientY - state.lastY;
+      state.lastX = e.clientX;
+      state.lastY = e.clientY;
+      state.yaw -= dx * 0.007;
+      state.pitch = Math.max(-1.4, Math.min(1.4, state.pitch + dy * 0.007));
+    });
+
+    window.addEventListener("pointerup", () => {
+      state.dragging = false;
+    });
+
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      state.zoom = Math.max(0.45, Math.min(2.4, state.zoom + e.deltaY * 0.0008));
+    }, { passive: false });
+
+    function drawFrame(timeSec, w, h, forceCenter, forceHD) {
+      const pal = PALETTES[state.palette];
+      const hudVisible = !hud.classList.contains("hidden");
+      const camShift = forceCenter ? 0.0 : ((hudVisible && window.innerWidth > 900) ? -0.62 : 0.0);
+
+      gl.viewport(0, 0, w, h);
+      gl.uniform2f(uResolution, w, h);
+      gl.uniform1f(uTime, timeSec);
+      gl.uniform1f(uP, state.p);
+      gl.uniform1f(uQ, state.q);
+      gl.uniform1f(uTau, state.tau);
+      gl.uniform1f(uDensity, state.density);
+      gl.uniform2f(uOrbit, state.yaw, state.pitch);
+      gl.uniform1f(uZoom, state.zoom);
+      gl.uniform1f(uCamShift, camShift);
+      gl.uniform1i(uMode, state.mode);
+      gl.uniform1f(uStars, state.stars);
+      gl.uniform1f(uEco, forceHD ? 0.0 : (state.ecoMode ? 1.0 : 0.0));
+      gl.uniform3fv(uBg, pal.bg);
+      gl.uniform3fv(uAccent, pal.accent);
+      gl.uniform3fv(uRimTint, pal.rim);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+
+    function save4KPNG() {
+      const prevW = canvas.width;
+      const prevH = canvas.height;
+      canvas.width = 3840;
+      canvas.height = 2160;
+      drawFrame(state.elapsed, 3840, 2160, true, true);
+
+      const modeTag = ["iridescent", "ectoplasm", "jellyfish", "phantomUV"][state.mode] || "mode";
+      const link = document.createElement("a");
+      link.download = `octonionic_fano_4k_${state.palette}_${modeTag}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+
+      canvas.width = prevW;
+      canvas.height = prevH;
+      gl.viewport(0, 0, prevW, prevH);
+    }
+
+    let isRecording = false;
+    function record5sLoop() {
+      if (isRecording || !canvas.captureStream) return;
+      isRecording = true;
+
+      const wasHidden = hud.classList.contains("hidden");
+      hud.classList.add("hidden");
+      document.querySelector(".top-controls").style.display = "none";
+      if (enginePill) {
+        enginePill.style.opacity = "0";
+        enginePill.style.pointerEvents = "none";
+      }
+      statusPill.style.display = "block";
+      statusPill.textContent = "RECORDING 5s LOOP...";
+
+      const stream = canvas.captureStream(30);
+      const chunks = [];
+      const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+        ? "video/webm;codecs=vp9"
+        : "video/webm";
+      const recorder = new MediaRecorder(stream, { mimeType });
+
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const modeTag = ["iridescent", "ectoplasm", "jellyfish", "phantomUV"][state.mode] || "mode";
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `octonionic_fano_5s_${state.palette}_${modeTag}.webm`;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        if (!wasHidden) hud.classList.remove("hidden");
+        document.querySelector(".top-controls").style.display = "flex";
+        if (enginePill) {
+          enginePill.style.opacity = "1";
+          enginePill.style.pointerEvents = "auto";
+        }
+        statusPill.style.display = "none";
+        isRecording = false;
+      };
+
+      recorder.start();
+      setTimeout(() => recorder.stop(), 5000);
+    }
+
+    btn4K.addEventListener("click", save4KPNG);
+    btnRec.addEventListener("click", record5sLoop);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (k === "h") toggleHUD();
+      else if (k === "e") toggleEco();
+      else if (k === "m") toggleHum();
+      else if (k === "c") toggleAutoOrbit();
+      else if (k === "s") save4KPNG();
+      else if (k === "r") record5sLoop();
+      else if (k === "0") resetView();
+    });
+
+    window.addEventListener("resize", resize);
+    resize();
+
+    const startTime = performance.now();
+    let lastTime = startTime;
+
+    function render(now) {
+      const dt = (now - lastTime) * 0.001;
+      lastTime = now;
+      state.elapsed = (now - startTime) * 0.001;
+
+      if (state.autoOrbit && !state.dragging) {
+        state.yaw += dt * 0.18;
+      }
+
+      drawFrame(state.elapsed, canvas.width, canvas.height, false, false);
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
