@@ -21,9 +21,9 @@ Every WebGL engine runs directly in any modern browser as a self-contained HTML 
 | :-: | :--- | :--- | :--- |
 | **00** | **Observatory Portal** | [`index.html`](./index.html) | **Spring Brood** (`#96FF00` / `#FF1453` / `#B8005C` / `#FFD447`) · Dual-filament $B_3$ commutator braid & Chladni petals |
 | **01** | **Prime Torus Manifold ($T^2$)** | [`prime_torus_webgl.html`](./prime_torus_webgl.html) | **Magic Rainbow** · Sticky Candy + prime-cavitation air bubbles, 365nm Mineral Edge-Bleed, Fresnel shell & 360° astrolabe |
-| **02** | **8D Octonion Fano Manifold** | [`octonionic_shader_webgl_v2.html`](./octonionic_shader_webgl_v2.html) | **Hadal Bioluminescence** · Opalescent Soap-Film thin-film iridescence, Ctenophore Biolume (Jellyfish Float) & C1/C2 sub-hum |
-| **03** | **Sri Meru × 8D Octonion** | [`sri_meru_octonion_webgl_v2.html`](./sri_meru_octonion_webgl_v2.html) | **Mineral Glow (365nm UV)** · Laser Mineral Temple, 4 architectural camera views (`[V]`), Velvet Galaxy & subtle Indra's Net |
-| **04** | **Stella Octangula // Kuramoto** | [`kuramoto_sisterbrood_webgl_v2.html`](./kuramoto_sisterbrood_webgl_v2.html) | **Spring Brood** · Dichroic Crystal *Stella Octangula*, GPU spherical-harmonic heart, 30 oscillators & phase-lock tether filaments |
+| **02** | **8D Octonion Fano Manifold** | [`octonionic_shader_webgl.html`](./octonionic_shader_webgl.html) | **Hadal Bioluminescence** · Opalescent Soap-Film thin-film iridescence, Ctenophore Biolume (Jellyfish Float) & C1/C2 sub-hum |
+| **03** | **Sri Meru × 8D Octonion** | [`sri_meru_octonion_webgl.html`](./sri_meru_octonion_webgl.html) | **Mineral Glow (365nm UV)** · Laser Mineral Temple, 4 architectural camera views (`[V]`), Velvet Galaxy & subtle Indra's Net |
+| **04** | **Stella Octangula // Kuramoto** | [`kuramoto_sisterbrood_webgl.html`](./kuramoto_sisterbrood_webgl.html) | **Spring Brood** · Dichroic Crystal *Stella Octangula*, GPU spherical-harmonic heart, 30 oscillators & phase-lock tether filaments |
 
 ### Shared Observatory Controls & Studio Hotkeys
 
