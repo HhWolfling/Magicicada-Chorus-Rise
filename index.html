@@ -41,6 +41,12 @@
       height: 100vh;
       z-index: 0;
       display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas#bg-shader:active {
+      cursor: grabbing;
     }
 
     .hud-controls {
@@ -83,7 +89,7 @@
       background: rgba(150, 255, 0, 0.10);
     }
 
-    /* Left-docked scrollable observatory sidebar (zero heavy backdrop-blur for smooth GPU perf) */
+    /* Left-docked scrollable observatory sidebar (zero heavy compositor blur for smooth GPU perf) */
     main#shell {
       position: fixed;
       top: 16px;
@@ -576,14 +582,15 @@
       <div>
         Designed and constructed under sovereign Zamek operational framework (&Omega; = 0) by
         <strong>Hanna Urba&nacute;ska (HhWolfling)</strong>.<br />
-        Code: AGPL-3.0 &bull; Math &amp; Visuals: CC BY-NC-SA 4.0.
+        Code: AGPL-3.0 &bull; Math &amp; Visuals: CC BY-NC-SA 4.0 &bull; Drag canvas to orbit.
       </div>
       <div class="links-row">
         <a href="https://github.com/HhWolfling/Magicicada-Chorus-Rise">GitHub</a>
         <a href="https://github.com/HhWolfling/The-Commutator-Theorem">Commutator</a>
         <a href="https://github.com/HhWolfling/Gematria-Primus-Lattice-Resonance">Primus Lattice</a>
         <a href="https://github.com/HhWolfling/Kuramoto-Braid-Glitch">Kuramoto Braid</a>
-        <a href="https://hhwolfling.gumroad.com/l/cuopiw">Gumroad</a>
+        <a href="https://hhwolfling.royalotter33.chatgpt.site/#shop">Atelier Shop</a>
+        <a href="https://hhwolfling.gumroad.com/">Gumroad</a>
       </div>
     </footer>
   </main>
@@ -861,8 +868,8 @@
         // 1) Skip 3D braid loop completely outside knot bounding radius (saves ~60% pixels!)
         // 2) Precompute rotation matrices ONCE per pixel instead of 168x inside the loop!
         if (r_len < 1.18) {
-          float ax = 0.55 + (u_mouse.y - 0.5) * 1.25 + u_time * 0.14;
-          float ay = (u_mouse.x - 0.5) * 1.55 + u_time * 0.21;
+          float ax = 0.55 + u_mouse.y + u_time * 0.14;
+          float ay = u_mouse.x + u_time * 0.21;
           mat2 rX = rot2(ax);
           mat2 rY = rot2(ay);
 
@@ -944,7 +951,11 @@
 
     let currentPalette = "springBrood";
     let ecoMode = true; // Starts in Dell-friendly ECO mode for silky movement
-    let mx = 0.5, my = 0.5;
+    // Calm click-and-drag orbit (zero passive hover twitching!)
+    let rotYaw = 0.0, rotPitch = 0.0;
+    let targetYaw = 0.0, targetPitch = 0.0;
+    let isDragging = false;
+    let lastDragX = 0, lastDragY = 0;
     let elapsed = 0;
 
     function applyThemeAccents(palKey) {
@@ -1027,9 +1038,26 @@
       uploadPaletteTexture(currentPalette);
       applyThemeAccents(currentPalette);
 
+      // Gentle click-and-drag steering ONLY on the canvas (never reacts to passive cursor movement)
+      canvas.addEventListener("pointerdown", (e) => {
+        isDragging = true;
+        lastDragX = e.clientX;
+        lastDragY = e.clientY;
+      });
       window.addEventListener("pointermove", (e) => {
-        mx = e.clientX / window.innerWidth;
-        my = 1.0 - e.clientY / window.innerHeight;
+        if (!isDragging) return;
+        const dx = e.clientX - lastDragX;
+        const dy = e.clientY - lastDragY;
+        lastDragX = e.clientX;
+        lastDragY = e.clientY;
+        targetYaw += dx * 0.0045;
+        targetPitch = Math.max(-1.25, Math.min(1.25, targetPitch + dy * 0.0045));
+      });
+      window.addEventListener("pointerup", () => {
+        isDragging = false;
+      });
+      window.addEventListener("pointercancel", () => {
+        isDragging = false;
       });
 
       sliderP.addEventListener("input", () => {
@@ -1058,7 +1086,7 @@
         gl.viewport(0, 0, w, h);
         gl.uniform1f(uTime, tSec);
         gl.uniform2f(uRes, w, h);
-        gl.uniform2f(uMouse, mx, my);
+        gl.uniform2f(uMouse, rotYaw, rotPitch);
         gl.uniform1f(uP, parseFloat(sliderP.value));
         gl.uniform1f(uQ, parseFloat(sliderQ.value));
         gl.uniform1f(uPhi, parseFloat(sliderPhi.value));
@@ -1152,6 +1180,7 @@
         else if (k === "e") toggleEco();
         else if (k === "s") save4KPNG();
         else if (k === "r") record5sLoop();
+        else if (k === "0") { targetYaw = 0.0; targetPitch = 0.0; }
       });
 
       window.addEventListener("resize", resize);
@@ -1160,6 +1189,8 @@
       const start = performance.now();
       function frame(now) {
         elapsed = (now - start) * 0.001;
+        rotYaw += (targetYaw - rotYaw) * 0.08;
+        rotPitch += (targetPitch - rotPitch) * 0.08;
         drawFrame(elapsed, canvas.width, canvas.height, false);
         requestAnimationFrame(frame);
       }

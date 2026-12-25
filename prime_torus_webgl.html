@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PRIME TORUS MANIFOLD (T²) // HhWolfling × LyMora Observatory</title>
+  <title>PRIME TORUS MANIFOLD (T²) // HhWolfling Observatory</title>
   <style>
     :root {
       --bg: #05050a;
@@ -13,8 +13,7 @@
       --green-pop: #00ff88;
       --spectrum: #d400ff;
       --gold: #ffae00;
-      --pink: #ff007f;
-      --muted: #a6b8d0;
+      --rose: #ff007f;
       --mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
     }
 
@@ -60,8 +59,7 @@
       padding: 6px 12px;
       border-radius: 999px;
       cursor: pointer;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+
       transition: all 0.18s ease;
     }
 
@@ -72,18 +70,17 @@
 
     .ui-panel {
       position: fixed;
-      top: 16px;
-      left: 16px;
+      top: 18px;
+      left: 18px;
       z-index: 10;
       background: var(--panel);
       border: 1px solid var(--border);
       padding: 16px;
       border-radius: 12px;
       box-shadow: 0 0 28px rgba(0, 0, 0, 0.80), 0 0 22px rgba(0, 255, 191, 0.12);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      width: min(344px, calc(100vw - 32px));
-      max-height: calc(100vh - 32px);
+
+      width: min(344px, calc(100vw - 36px));
+      max-height: calc(100vh - 36px);
       overflow-y: auto;
       transition: opacity 0.25s ease, transform 0.25s ease;
     }
@@ -128,7 +125,7 @@
       justify-content: space-between;
       font-size: 10.5px;
       color: var(--viridian);
-      text-shadow: 0 0 6px rgba(0, 255, 191, 0.25);
+      text-shadow: 0 0 6px rgba(0, 255, 191, 0.28);
       margin-bottom: 4px;
     }
 
@@ -190,20 +187,13 @@
       margin-top: 8px;
     }
 
-    .btn-row-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
     .hud-btn {
       background: rgba(212, 0, 255, 0.10);
-      border: 1px solid rgba(212, 0, 255, 0.50);
+      border: 1px solid rgba(212, 0, 255, 0.48);
       color: var(--viridian);
       font-family: inherit;
       font-size: 9.5px;
-      padding: 6px 6px;
+      padding: 7px 6px;
       border-radius: 6px;
       cursor: pointer;
       text-transform: uppercase;
@@ -219,24 +209,7 @@
       background: rgba(212, 0, 255, 0.34);
       border-color: var(--spectrum);
       color: #ffffff;
-      box-shadow: 0 0 14px rgba(212, 0, 255, 0.50);
-    }
-
-    .hud-btn.audio-btn {
-      width: 100%;
-      margin-bottom: 10px;
-      padding: 8px 10px;
-      border-color: var(--viridian);
-      background: rgba(0, 255, 191, 0.08);
-      font-weight: 700;
-      letter-spacing: 0.6px;
-    }
-
-    .hud-btn.audio-btn.active {
-      border-color: var(--pink);
-      color: var(--pink);
-      background: rgba(255, 0, 127, 0.20);
-      box-shadow: 0 0 14px rgba(255, 0, 127, 0.40);
+      box-shadow: 0 0 14px rgba(212, 0, 255, 0.48);
     }
 
     .hud-btn.gold-btn {
@@ -250,13 +223,42 @@
       box-shadow: 0 0 12px rgba(255, 174, 0, 0.30);
     }
 
+    .audio-btn {
+      width: 100%;
+      margin-top: 9px;
+      padding: 7px 8px;
+      background: rgba(0, 255, 191, 0.10);
+      border: 1px solid rgba(0, 255, 191, 0.55);
+      color: var(--viridian);
+      font-family: inherit;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.18s ease;
+    }
+
+    .audio-btn:hover {
+      background: rgba(0, 255, 191, 0.22);
+      box-shadow: 0 0 12px rgba(0, 255, 191, 0.35);
+    }
+
+    .audio-btn.active {
+      background: rgba(255, 0, 127, 0.22);
+      border-color: var(--rose);
+      color: #ff70b8;
+      box-shadow: 0 0 12px rgba(255, 0, 127, 0.35);
+    }
+
     .telemetry {
-      margin-top: 12px;
+      margin-top: 11px;
       padding-top: 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.10);
       font-size: 9.5px;
       color: var(--viridian);
-      line-height: 1.55;
+      line-height: 1.6;
     }
 
     .status-badge {
@@ -266,23 +268,23 @@
       border: 1px solid var(--viridian);
       border-radius: 4px;
       color: var(--green-pop);
-      font-size: 9px;
+      font-size: 8.5px;
       margin-top: 6px;
     }
 
     .hint-bar {
-      margin-top: 8px;
-      padding-top: 7px;
+      margin-top: 9px;
+      padding-top: 8px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       font-size: 9px;
       color: rgba(0, 255, 191, 0.72);
-      line-height: 1.45;
+      line-height: 1.5;
     }
 
     #status-pill {
       display: none;
       position: fixed;
-      bottom: 64px;
+      bottom: 16px;
       right: 16px;
       z-index: 25;
       background: rgba(212, 0, 255, 0.90);
@@ -292,56 +294,114 @@
       font-size: 11px;
     }
 
-    .engine-pill {
-      position: fixed;
-      bottom: 16px;
-      right: 16px;
-      z-index: 20;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px;
-      padding: 5px 6px;
-      background: var(--panel);
-      border: 1px solid rgba(212, 0, 255, 0.45);
-      border-radius: 999px;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75);
-      transition: opacity 0.2s ease;
+    /* In-HUD Observatory Engine Switcher (index.html card style — hides cleanly with [H]) */
+    .obs-nav {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
     }
 
-    .engine-pill a {
-      text-decoration: none;
-      font-family: var(--mono);
-      font-size: 10.5px;
+    .obs-nav-title {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
       color: var(--viridian);
-      padding: 5px 10px;
-      border-radius: 999px;
-      transition: all 0.18s ease;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .obs-nav-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--rose), var(--spectrum), transparent);
+      opacity: 0.65;
+    }
+
+    .obs-nav-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px;
+    }
+
+    .obs-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6.5px 9px;
+      background: rgba(13, 7, 24, 0.90);
+      border: 1px solid rgba(212, 0, 255, 0.30);
+      border-radius: 8px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .obs-card:hover {
+      transform: translateX(3px);
+      border-color: var(--rose);
+      background: rgba(24, 10, 38, 0.96);
+      box-shadow: 0 4px 14px rgba(212, 0, 255, 0.22);
+    }
+
+    .obs-card.active {
+      border-color: var(--viridian);
+      background: rgba(24, 12, 42, 0.96);
+      box-shadow: 0 0 12px rgba(212, 0, 255, 0.28);
+    }
+
+    .obs-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .obs-tag {
+      font-size: 8.5px;
+      letter-spacing: 0.05em;
+      color: var(--green-pop);
+      opacity: 0.92;
+    }
+
+    .obs-card.active .obs-tag {
+      color: var(--viridian);
+    }
+
+    .obs-name {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #ffffff;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .engine-pill a:hover {
+    .obs-arrow {
+      font-size: 11px;
+      color: var(--viridian);
+      transition: transform 0.16s ease, color 0.16s ease;
+    }
+
+    .obs-card:hover .obs-arrow {
+      transform: translateX(2px);
+      color: var(--rose);
+    }
+
+    .obs-badge {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 2px 6px;
+      border-radius: 999px;
       color: #ffffff;
-      background: rgba(212, 0, 255, 0.22);
+      background: var(--spectrum);
+      box-shadow: 0 0 8px var(--spectrum);
     }
 
-    .engine-pill a.active {
-      color: #ffffff;
-      background: rgba(212, 0, 255, 0.36);
-      border: 1px solid var(--spectrum);
-      box-shadow: 0 0 12px rgba(212, 0, 255, 0.45);
-    }
-
-    @media (max-width: 900px) {
-      .engine-pill {
-        left: 16px;
-        right: 16px;
-        justify-content: center;
-        border-radius: 14px;
-      }
-    }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -351,19 +411,10 @@
   <button id="toggle-hud-btn" type="button" title="Press H to toggle HUD">HUD [H]</button>
   <div id="status-pill"></div>
 
-  <nav class="engine-pill" id="enginePill" aria-label="Engine Switcher">
-    <a href="./index.html">Portal</a>
-    <a class="active" href="./prime_torus_webgl.html">T² Torus</a>
-    <a href="./octonionic_shader_webgl.html">8D Octonion</a>
-    <a href="./sri_meru_octonion_webgl.html">Sri Meru</a>
-    <a href="./kuramoto_sisterbrood_webgl.html">Kuramoto</a>
-  </nav>
 
   <div class="ui-panel" id="hud">
     <h1>Prime Torus Manifold</h1>
-    <h2>Phase-Lock Winding Orbit (T²) · LyMora × HhWolfling</h2>
-
-    <button id="btn-audio" class="hud-btn audio-btn" type="button">🔊 INITIALIZE AUDIO SYNTHESIZER</button>
+    <h2>Phase-Lock Winding Orbit (T²) // v2.0</h2>
 
     <div class="control-group">
       <label>Prime Brood P (p) <span id="val-p">13</span></label>
@@ -381,42 +432,52 @@
     </div>
 
     <div class="control-group">
-      <label>Knot Tube Radius (r) <span id="val-tube">0.032</span></label>
-      <input type="range" id="slider-tube" min="0.01" max="0.08" step="0.002" value="0.032" />
+      <label>Knot Tube Radius (r) <span id="val-tube">0.036</span></label>
+      <input type="range" id="slider-tube" min="0.012" max="0.085" step="0.002" value="0.036" />
     </div>
 
     <div class="control-group">
       <label>Color Palette</label>
       <select id="palette-select">
-        <option value="rainbow">Magic Rainbow (8-Stop Vivid Spring)</option>
-        <option value="classic">Classic Observatory (Cyan / Magenta / Gold)</option>
-        <option value="bubblegum">Cosmic Bubblegum (Blue / Lavender / Cyan)</option>
-        <option value="frosting">Torus Frosting (Pastel Confection)</option>
-        <option value="hadal">Hadal Bioluminescence (Abyssal Pulse)</option>
-        <option value="mineral">Mineral Glow (365nm UV Lab)</option>
+        <option value="rainbow" selected>Magic Rainbow (Slinky Vivid)</option>
+        <option value="classic">Classic Observatory (Old Biphase)</option>
+        <option value="bubblegum">Cosmic Bubblegum</option>
+        <option value="frosting">Torus Frosting (Pastels)</option>
+        <option value="hadal">Hadal Bioluminescence</option>
+        <option value="mineral">Mineral Glow (365nm UV)</option>
       </select>
     </div>
 
     <div class="control-group">
       <label>Surface Finish</label>
       <select id="finish-select">
-        <option value="candy">Sticky Candy + Trapped Air Bubbles</option>
-        <option value="glass">Classic Observatory Glass</option>
+        <option value="candy" selected>Sticky Candy + Air Bubbles</option>
+        <option value="classic">Classic Observatory Glass</option>
         <option value="mineral">365nm Mineral Edge-Bleed</option>
         <option value="pearl">Subtle Iridescent Pearl</option>
       </select>
     </div>
 
-    <div class="btn-row-3">
-      <button id="btn-shell" class="hud-btn active" type="button" title="Toggle Fresnel Glass Shell [G]">Shell [G]</button>
-      <button id="btn-reticle" class="hud-btn active" type="button" title="Toggle Equatorial Astrolabe">Reticle</button>
-      <button id="btn-stars" class="hud-btn active" type="button" title="Cycle Galactic Glitter">Stars: Subtle</button>
+    <div class="control-group">
+      <label>Galactic Starfield</label>
+      <select id="stars-select">
+        <option value="subtle" selected>Subtle Prime Twinkle</option>
+        <option value="cosmos">Deep Glitter Cosmos</option>
+        <option value="off">Pure Void (Off)</option>
+      </select>
+    </div>
+
+    <div class="btn-row">
+      <button id="btn-shell" class="hud-btn active" type="button">Glass Shell [G]</button>
+      <button id="btn-astrolabe" class="hud-btn active" type="button">Astrolabe [A]</button>
     </div>
 
     <div class="btn-row">
       <button id="btn-orbit" class="hud-btn active" type="button">Auto-Orbit [C]</button>
       <button id="btn-reset" class="hud-btn" type="button">Reset View [0]</button>
     </div>
+
+    <button id="btn-audio" class="audio-btn" type="button">Initialize Audio Synthesizer</button>
 
     <div class="btn-row">
       <button id="btn-4k" class="hud-btn gold-btn" type="button">Save 4K PNG [S]</button>
@@ -431,14 +492,176 @@
     </div>
 
     <div class="hint-bar">
-      Drag: Orbit · Scroll: Zoom<br />
-      [H] HUD · [G] Shell · [C] Orbit · [S] 4K PNG · [R] 5s Loop · [0] Reset
+      Drag: Orbit · Scroll: Zoom · Slinky: p=1, q=37<br />
+      [H] HUD · [G] Shell · [A] Astrolabe · [C] Orbit · [S] 4K · [R] 5s · [0] Reset
+    </div>
+
+    <div class="obs-nav" aria-label="Observatory Engines">
+      <div class="obs-nav-title">Observatory Engines</div>
+      <div class="obs-nav-grid">
+      <a class="obs-card" href="./index.html">
+        <span class="obs-meta">
+          <span class="obs-tag">00 // PORTAL</span>
+          <span class="obs-name">Observatory Home</span>
+        </span>
+        <span class="obs-arrow">&rarr;</span>
+      </a>
+      <a class="obs-card active" href="./prime_torus_webgl.html">
+        <span class="obs-meta">
+          <span class="obs-tag">01 // T² TORUS</span>
+          <span class="obs-name">Prime Torus Manifold</span>
+        </span>
+        <span class="obs-badge">LIVE</span>
+      </a>
+      <a class="obs-card" href="./octonionic_shader_webgl.html">
+        <span class="obs-meta">
+          <span class="obs-tag">02 // 8D OCTONION</span>
+          <span class="obs-name">Octonionic Fano Field</span>
+        </span>
+        <span class="obs-arrow">&rarr;</span>
+      </a>
+      <a class="obs-card" href="./sri_meru_octonion_webgl.html">
+        <span class="obs-meta">
+          <span class="obs-tag">03 // SRI MERU</span>
+          <span class="obs-name">Sri Meru × Octonion</span>
+        </span>
+        <span class="obs-arrow">&rarr;</span>
+      </a>
+      <a class="obs-card" href="./kuramoto_sisterbrood_webgl.html">
+        <span class="obs-meta">
+          <span class="obs-tag">04 // KURAMOTO</span>
+          <span class="obs-name">Stella Octangula</span>
+        </span>
+        <span class="obs-arrow">&rarr;</span>
+      </a>
+      </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. PARAMETRIC PRIME TORUS KNOT CURVE
+    // 1. HhWolfling / LyMora SHARED PALETTE & SURFACE REGISTRY
+    // =========================================================================
+    const PALETTES = {
+      rainbow: {
+        bg: 0x05050a,
+        origin: 0xffae00,
+        shellA: 0x00c0ff,
+        shellB: 0xff00c0,
+        keyA: 0x00edf5,
+        keyB: 0xff70b8,
+        biphaseMode: false,
+        bandSharpness: 0.0,
+        stops: [
+          0x00c0ff, // Vivid Cyan
+          0x00edf5, // Vivid Teal
+          0x00ff00, // Vivid Green
+          0x96ff00, // Vivid Chartreuse
+          0xffae00, // Vivid Gold
+          0xff70b8, // Vivid Rose
+          0xff00c0, // Vivid Magenta
+          0xcb00eb  // Vivid Spectrum Violet
+        ]
+      },
+      classic: {
+        bg: 0x05050a,
+        origin: 0xffd700,
+        shellA: 0x00ffcc,
+        shellB: 0xff007f,
+        keyA: 0x00ffcc,
+        keyB: 0xff007f,
+        biphaseMode: true,
+        bandSharpness: 0.0,
+        stops: [
+          0x00ffcc, // Observatory Cyan
+          0xff007f, // Observatory Magenta
+          0xffd700  // Phase-Origin Gold
+        ]
+      },
+      bubblegum: {
+        bg: 0x05050a,
+        origin: 0x00ffff,
+        shellA: 0x00c0ff,
+        shellB: 0xd400ff,
+        keyA: 0x99a3ff,
+        keyB: 0xd400ff,
+        biphaseMode: false,
+        bandSharpness: 0.0,
+        stops: [
+          0x99a3ff, // Soft Cosmic Periwinkle
+          0x00c0ff, // Vivid Cyan
+          0x00ffff, // Electric Aqua
+          0xc48aff, // Neon Lavender
+          0xd400ff  // Spectrum Violet
+        ]
+      },
+      frosting: {
+        bg: 0x06050c,
+        origin: 0xc5ffad,
+        shellA: 0x62c4f5,
+        shellB: 0xff8fe7,
+        keyA: 0xb8eeff,
+        keyB: 0xff4daf,
+        biphaseMode: false,
+        bandSharpness: 0.0,
+        stops: [
+          0xb8eeff, // Ice Mist
+          0x62c4f5, // Sky Glaze
+          0xbd66ff, // Lavender Sugar
+          0xff8fe7, // Soft Pink Icing
+          0xff4daf, // Berry Drizzle
+          0xc5ffad  // Mint Frosting
+        ]
+      },
+      hadal: {
+        bg: 0x02060d,
+        origin: 0x64ff3d,
+        shellA: 0x00dbeb,
+        shellB: 0xae4bec,
+        keyA: 0x00c7a2,
+        keyB: 0x857aff,
+        biphaseMode: false,
+        bandSharpness: 0.0,
+        stops: [
+          0x85f5ff, // Abyssal Ice
+          0x00dbeb, // Pelagic Cyan
+          0x00c7a2, // Benthic Seafoam
+          0x64ff3d, // Biolume Lime
+          0x2bc700, // Trench Viridian
+          0x00b0eb, // Hadal Cobalt
+          0x857aff, // Deep Indigo-Violet
+          0xae4bec  // Pressure Orchid
+        ]
+      },
+      mineral: {
+        bg: 0x020205,
+        origin: 0xff6200,
+        shellA: 0x00e5ff,
+        shellB: 0xff2bd6,
+        keyA: 0x2bff0a,
+        keyB: 0xb026ff,
+        biphaseMode: false,
+        bandSharpness: 0.65,
+        stops: [
+          0x00e5ff, // Electric Cyan (lumen)
+          0x2bff0a, // Laser Green (lumen)
+          0xff6200, // Amber Lamp (glow)
+          0xff4271, // Filament (lumen)
+          0xff2bd6, // Neon Magenta (glow)
+          0xb026ff  // UV Purple (glow)
+        ]
+      }
+    };
+
+    const FINISHES = {
+      classic: { code: 0, exposure: 1.22, haloOpacity: 0.14, haloScale: 1.75 },
+      candy:   { code: 1, exposure: 1.18, haloOpacity: 0.18, haloScale: 1.85 },
+      mineral: { code: 2, exposure: 1.26, haloOpacity: 0.62, haloScale: 2.35 },
+      pearl:   { code: 3, exposure: 1.16, haloOpacity: 0.20, haloScale: 1.85 }
+    };
+
+    // =========================================================================
+    // 2. PARAMETRIC TORUS KNOT CURVE
     // =========================================================================
     class PrimeTorusKnotCurve extends THREE.Curve {
       constructor(p = 13, q = 17, R = 2.5, r = 0.9) {
@@ -458,253 +681,201 @@
     }
 
     // =========================================================================
-    // 2. HHWOLFLING × LYMORA PALETTE LIBRARY
-    // =========================================================================
-    const PALETTES = {
-      rainbow: {
-        name: "Magic Rainbow",
-        bg: 0x05050a,
-        origin: 0xffae00,
-        rimA: 0x00c0ff,
-        rimB: 0xff00c0,
-        starTint: 0xb8eeff,
-        sharpDomains: false,
-        stops: [
-          0x00c0ff, // Vivid Cyan
-          0x00edf5, // Vivid Teal
-          0x00ff00, // Vivid Green
-          0x96ff00, // Vivid Chartreuse
-          0xffae00, // Vivid Gold
-          0xff70b8, // Vivid Rose
-          0xff00c0, // Vivid Magenta
-          0xcb00eb  // Vivid Spectrum Violet
-        ]
-      },
-      classic: {
-        name: "Classic Observatory",
-        bg: 0x05050a,
-        origin: 0xffd700,
-        rimA: 0x00ffcc,
-        rimB: 0xff007f,
-        starTint: 0x99f6e4,
-        sharpDomains: false,
-        stops: [
-          0x00ffcc, // Observatory Cyan
-          0x00d9ff, // Deep Electric Cyan
-          0xff007f, // Observatory Magenta
-          0xffd700, // Phase-Origin Gold
-          0xff007f, // Observatory Magenta
-          0x00ffcc  // Loop Closure
-        ]
-      },
-      bubblegum: {
-        name: "Cosmic Bubblegum",
-        bg: 0x05050b,
-        origin: 0x00ffff,
-        rimA: 0x00c0ff,
-        rimB: 0xd400ff,
-        starTint: 0xc48aff,
-        sharpDomains: false,
-        stops: [
-          0x99a3ff, // Soft Periwinkle
-          0x00c0ff, // Vivid Cyan
-          0x00ffff, // Pure Aqua
-          0xc48aff, // Neon Lavender
-          0xd400ff  // Spectrum Violet
-        ]
-      },
-      frosting: {
-        name: "Torus Frosting",
-        bg: 0x07050c,
-        origin: 0xc5ffad,
-        rimA: 0x62c4f5,
-        rimB: 0xff4daf,
-        starTint: 0xff8fe7,
-        sharpDomains: false,
-        stops: [
-          0xb8eeff, // Dratini Ice
-          0x62c4f5, // Horsea Sky
-          0xbd66ff, // Ditto Lilac
-          0xff8fe7, // Mew Pink
-          0xff4daf, // Cherubi Berry
-          0xc5ffad  // Celebi Mint
-        ]
-      },
-      hadal: {
-        name: "Hadal Bioluminescence",
-        bg: 0x02060c,
-        origin: 0x64ff3d,
-        rimA: 0x00dbeb,
-        rimB: 0xae4bec,
-        starTint: 0x85f5ff,
-        sharpDomains: false,
-        // Smoothly ordered around the spectrum to avoid muddy green-violet seams
-        stops: [
-          0x85f5ff, // Pale Trench Ice
-          0x00dbeb, // Pelagic Cyan
-          0x00b0eb, // Bathyal Blue
-          0x857aff, // Abyssal Indigo
-          0xae4bec, // Hadal Violet
-          0x00c7a2, // Vent Viridian
-          0x2bc700, // Deep Chloro
-          0x64ff3d  // Biolume Chartreuse
-        ]
-      },
-      mineral: {
-        name: "Mineral Glow (365nm)",
-        bg: 0x040308,
-        origin: 0xff6200,
-        rimA: 0x00e5ff,
-        rimB: 0xff2bd6,
-        starTint: 0xb026ff,
-        sharpDomains: true,
-        // Crisp fluorescent mineral veins: Cyan -> Laser Green -> Amber -> Filament -> Magenta -> UV Purple
-        stops: [
-          0x00e5ff, // Electric Cyan
-          0x2bff0a, // Laser Green
-          0xff6200, // Amber Lamp
-          0xff4271, // Filament
-          0xff2bd6, // Neon Magenta
-          0xb026ff  // UV Purple
-        ]
-      }
-    };
-
-    const FINISH_MODES = {
-      glass: 0,
-      candy: 1,
-      mineral: 2,
-      pearl: 3
-    };
-
-    // =========================================================================
-    // 3. THREE.JS SCENE & ACES FILMIC RENDERER
+    // 3. SCENE, ACES FILMIC RENDERER & CONTROLS
     // =========================================================================
     const container = document.getElementById("canvas-container");
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x05050a);
-    scene.fog = new THREE.FogExp2(0x05050a, 0.036);
+    scene.fog = new THREE.FogExp2(0x05050a, 0.032);
 
     const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.set(0, 4.3, 6.9);
+    camera.position.set(0, 4.35, 6.85);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.18;
     container.appendChild(renderer.domElement);
 
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
 
-    const manifoldGroup = new THREE.Group();
-    scene.add(manifoldGroup);
+    const masterGroup = new THREE.Group();
+    scene.add(masterGroup);
 
     const hud = document.getElementById("hud");
     const toggleHudBtn = document.getElementById("toggle-hud-btn");
-    const enginePill = document.getElementById("enginePill");
     const statusPill = document.getElementById("status-pill");
 
     function updateLayoutOffset() {
       const hudVisible = !hud.classList.contains("hidden");
-      manifoldGroup.position.x = (hudVisible && window.innerWidth > 900) ? 1.2 : 0.0;
+      masterGroup.position.x = (hudVisible && window.innerWidth > 900) ? 1.18 : 0.0;
     }
     updateLayoutOffset();
 
     // =========================================================================
-    // 4. PROCEDURAL RADIAL GLOW SPRITE TEXTURE
+    // 4. PALETTE 256x1 DATA TEXTURE BUILDER (WebGL1/WebGL2 Safe, Zero-Mud)
     // =========================================================================
-    function createGlowTexture(hexStr) {
-      const c = document.createElement("canvas");
-      c.width = 128;
-      c.height = 128;
-      const ctx = c.getContext("2d");
-      const grad = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
-      grad.addColorStop(0.0, "#FFFFFF");
-      grad.addColorStop(0.24, hexStr);
-      grad.addColorStop(0.62, hexStr + "55");
-      grad.addColorStop(1.0, "rgba(5, 5, 10, 0.0)");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 128, 128);
-      return new THREE.CanvasTexture(c);
+    function buildPaletteTexture(pal, sharpOverride) {
+      const width = 256;
+      const data = new Uint8Array(width * 4);
+      const stops = pal.stops.map(hex => new THREE.Color(hex));
+      const n = stops.length;
+      const tmp = new THREE.Color();
+      const sharpness = sharpOverride ? Math.max(pal.bandSharpness, 0.72) : pal.bandSharpness;
+
+      for (let i = 0; i < width; i++) {
+        const u = i / width;
+        const scaled = u * n;
+        const idx0 = Math.floor(scaled) % n;
+        const idx1 = (idx0 + 1) % n;
+        let frac = scaled - Math.floor(scaled);
+
+        if (sharpness > 0.01) {
+          // Crisp crystalline domain boundaries for 365nm Mineral Glow
+          const edge = 0.5 * sharpness;
+          frac = THREE.MathUtils.smoothstep(frac, edge, 1.0 - edge);
+        }
+
+        tmp.lerpColors(stops[idx0], stops[idx1], frac);
+        data[i * 4 + 0] = Math.round(tmp.r * 255);
+        data[i * 4 + 1] = Math.round(tmp.g * 255);
+        data[i * 4 + 2] = Math.round(tmp.b * 255);
+        data[i * 4 + 3] = 255;
+      }
+
+      const tex = new THREE.DataTexture(data, width, 1, THREE.RGBAFormat);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.needsUpdate = true;
+      return tex;
     }
 
     // =========================================================================
-    // 5. SUBTLE PRIME-TWINKLING GALACTIC STARFIELD
+    // 5. SUBTLE PRIME-PERIOD TWINKLING GALACTIC STARFIELD
     // =========================================================================
-    const STAR_COUNT = 1100;
-    const starPositions = new Float32Array(STAR_COUNT * 3);
-    const starSeeds = new Float32Array(STAR_COUNT * 3); // x: size, y: prime period, z: phase
-    const PRIME_PERIODS = [3.0, 5.0, 7.0, 11.0, 13.0];
-
-    for (let i = 0; i < STAR_COUNT; i++) {
-      const radius = 14.0 + Math.random() * 34.0;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2.0 * Math.random() - 1.0);
-      starPositions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
-      starPositions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
-      starPositions[i * 3 + 2] = radius * Math.cos(phi);
-
-      starSeeds[i * 3] = 0.7 + Math.pow(Math.random(), 2.2) * 2.4;
-      starSeeds[i * 3 + 1] = PRIME_PERIODS[i % PRIME_PERIODS.length];
-      starSeeds[i * 3 + 2] = Math.random() * Math.PI * 2;
-    }
-
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
-    starGeo.setAttribute("aSeed", new THREE.BufferAttribute(starSeeds, 3));
-
     const starUniforms = {
       uTime: { value: 0.0 },
-      uIntensity: { value: 0.55 }, // 0.0 = Off, 0.55 = Subtle, 1.15 = Nebula
-      uTint: { value: new THREE.Color(0xb8eeff) },
-      uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
+      uIntensity: { value: 0.72 },
+      uTintA: { value: new THREE.Color(0x00c0ff) },
+      uTintB: { value: new THREE.Color(0xff70b8) }
     };
 
-    const starMat = new THREE.ShaderMaterial({
-      uniforms: starUniforms,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      vertexShader: `
-        attribute vec3 aSeed;
-        uniform float uTime;
-        uniform float uPixelRatio;
-        varying float vTwinkle;
-        varying float vSpark;
-        void main() {
-          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-          float freq = 6.28318 / aSeed.y;
-          float wave = 0.5 + 0.5 * sin(uTime * freq + aSeed.z);
-          vTwinkle = 0.35 + 0.65 * pow(wave, 2.5);
-          vSpark = aSeed.x;
-          gl_PointSize = aSeed.x * (18.0 / max(1.0, -mvPos.z)) * uPixelRatio * (0.85 + 0.35 * vTwinkle);
-          gl_Position = projectionMatrix * mvPos;
-        }
-      `,
-      fragmentShader: `
-        uniform float uIntensity;
-        uniform vec3 uTint;
-        varying float vTwinkle;
-        varying float vSpark;
-        void main() {
-          vec2 uv = gl_PointCoord - 0.5;
-          float d = length(uv);
-          if (d > 0.5) discard;
-          float core = exp(-d * d * 28.0);
-          float crossGlow = exp(-abs(uv.x) * 18.0) * exp(-abs(uv.y) * 5.0)
-                          + exp(-abs(uv.y) * 18.0) * exp(-abs(uv.x) * 5.0);
-          float alpha = clamp((core + crossGlow * 0.22 * step(1.6, vSpark)) * vTwinkle * uIntensity, 0.0, 1.0);
-          vec3 col = mix(uTint, vec3(1.0), core * 0.75);
-          gl_FragColor = vec4(col, alpha);
-        }
-      `
-    });
+    function buildStarfield() {
+      const count = 1750;
+      const positions = new Float32Array(count * 3);
+      const sizes = new Float32Array(count);
+      const phases = new Float32Array(count);
+      const primes = new Float32Array(count);
+      const tintMix = new Float32Array(count);
+      const sparkleFlag = new Float32Array(count);
 
-    const starField = new THREE.Points(starGeo, starMat);
-    scene.add(starField);
+      const primePeriods = [3.0, 5.0, 7.0, 11.0, 13.0, 17.0, 19.0];
+
+      // Deterministic LCG so starfield stays poetic & balanced across reloads
+      let seed = 131737;
+      function rand() {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+      }
+
+      for (let i = 0; i < count; i++) {
+        // Uniform spherical shell with subtle galactic plane concentration
+        const u = rand() * 2.0 - 1.0;
+        const bandBias = (rand() < 0.42) ? u * 0.28 : u;
+        const theta = rand() * Math.PI * 2.0;
+        const r = 18.0 + rand() * 44.0;
+        const s = Math.sqrt(Math.max(0.0, 1.0 - bandBias * bandBias));
+
+        positions[i * 3 + 0] = r * s * Math.cos(theta);
+        positions[i * 3 + 1] = r * bandBias;
+        positions[i * 3 + 2] = r * s * Math.sin(theta);
+
+        const isBright = rand() < 0.09;
+        sizes[i] = isBright ? (2.6 + rand() * 2.4) : (0.9 + rand() * 1.6);
+        phases[i] = rand() * Math.PI * 2.0;
+        primes[i] = primePeriods[Math.floor(rand() * primePeriods.length)];
+        tintMix[i] = rand();
+        sparkleFlag[i] = isBright ? 1.0 : 0.0;
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
+      geo.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
+      geo.setAttribute("aPrime", new THREE.BufferAttribute(primes, 1));
+      geo.setAttribute("aTintMix", new THREE.BufferAttribute(tintMix, 1));
+      geo.setAttribute("aSparkle", new THREE.BufferAttribute(sparkleFlag, 1));
+
+      const mat = new THREE.ShaderMaterial({
+        uniforms: starUniforms,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader: `
+          attribute float aSize;
+          attribute float aPhase;
+          attribute float aPrime;
+          attribute float aTintMix;
+          attribute float aSparkle;
+          uniform float uTime;
+          uniform float uIntensity;
+          varying float vTwinkle;
+          varying float vTintMix;
+          varying float vSparkle;
+
+          void main() {
+            // Staggered prime-period harmonic twinkle (never pulses in unison)
+            float wave = 0.5 + 0.5 * sin(uTime * (6.28318 / aPrime) + aPhase);
+            float pulse = 0.35 + 0.65 * pow(wave, 2.2);
+            vTwinkle = pulse * uIntensity;
+            vTintMix = aTintMix;
+            vSparkle = aSparkle;
+
+            vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+            float distScale = 28.0 / max(8.0, -mvPos.z);
+            gl_PointSize = clamp(aSize * distScale * (0.85 + 0.35 * pulse) * (0.75 + 0.35 * uIntensity), 1.0, 14.0);
+            gl_Position = projectionMatrix * mvPos;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uTintA;
+          uniform vec3 uTintB;
+          varying float vTwinkle;
+          varying float vTintMix;
+          varying float vSparkle;
+
+          void main() {
+            vec2 p = gl_PointCoord - vec2(0.5);
+            float d = length(p);
+            if (d > 0.5) discard;
+
+            float core = exp(-d * d * 28.0);
+            float halo = exp(-d * 6.5) * 0.42;
+
+            // Delicate 4-point diffraction star-glint on brightest 9%
+            float crossH = exp(-abs(p.y) * 26.0) * exp(-abs(p.x) * 5.0);
+            float crossV = exp(-abs(p.x) * 26.0) * exp(-abs(p.y) * 5.0);
+            float glint = (crossH + crossV) * 0.55 * vSparkle;
+
+            vec3 tint = mix(uTintA, uTintB, vTintMix);
+            vec3 starCol = mix(vec3(0.96, 0.98, 1.0), tint, 0.38);
+
+            float alpha = clamp((core + halo + glint) * vTwinkle, 0.0, 1.0);
+            gl_FragColor = vec4(starCol * (1.0 + glint * 0.8), alpha);
+          }
+        `
+      });
+
+      return new THREE.Points(geo, mat);
+    }
+
+    const starfield = buildStarfield();
+    scene.add(starfield);
 
     // =========================================================================
     // 6. DIELECTRIC FRESNEL GLASS SHELL + WIREFRAME + 360° ASTROLABE RETICLE
@@ -712,17 +883,18 @@
     const R_major = 2.5;
     const r_minor = 0.92;
 
+    const torusWireMat = new THREE.MeshBasicMaterial({
+      color: 0x162942,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.20
+    });
     const torusWireMesh = new THREE.Mesh(
       new THREE.TorusGeometry(R_major, r_minor, 28, 72),
-      new THREE.MeshBasicMaterial({
-        color: 0x162942,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.20
-      })
+      torusWireMat
     );
     torusWireMesh.rotation.x = Math.PI / 2;
-    manifoldGroup.add(torusWireMesh);
+    masterGroup.add(torusWireMesh);
 
     const torusGlassUniforms = {
       uTime: { value: 0.0 },
@@ -757,16 +929,17 @@
         varying vec3 vWorldNormal;
         varying vec3 vWorldPos;
         varying vec2 vUv;
+
         void main() {
           vec3 N = normalize(vWorldNormal);
           vec3 V = normalize(cameraPosition - vWorldPos);
           float fresnel = pow(1.0 - abs(dot(N, V)), 3.0);
 
-          float uGrid = smoothstep(0.95, 1.0, abs(sin(vUv.x * 3.14159 * 17.0)));
-          float vGrid = smoothstep(0.95, 1.0, abs(sin(vUv.y * 3.14159 * 13.0)));
+          float uGrid = smoothstep(0.955, 1.0, abs(sin(vUv.x * 3.14159 * 17.0)));
+          float vGrid = smoothstep(0.955, 1.0, abs(sin(vUv.y * 3.14159 * 13.0)));
           float grid = max(uGrid, vGrid) * 0.24;
 
-          vec3 rimCol = mix(uColorB, uColorA, 0.5 + 0.5 * sin(vUv.x * 6.28318 * 2.0 - uTime * 0.6));
+          vec3 rimCol = mix(uColorB, uColorA, 0.5 + 0.5 * sin(vUv.x * 6.28318 * 2.0 - uTime * 0.55));
           rimCol = mix(uColorB, rimCol, uCoprime);
 
           float alpha = clamp(fresnel * 0.44 + grid * fresnel, 0.0, 0.68);
@@ -776,24 +949,23 @@
     });
 
     const torusGlassMesh = new THREE.Mesh(
-      new THREE.TorusGeometry(R_major, r_minor + 0.05, 48, 128),
+      new THREE.TorusGeometry(R_major, r_minor + 0.06, 48, 128),
       torusGlassMat
     );
     torusGlassMesh.rotation.x = Math.PI / 2;
-    manifoldGroup.add(torusGlassMesh);
+    masterGroup.add(torusGlassMesh);
 
     function buildTorusAstrolabe() {
       const group = new THREE.Group();
       [1.35, 3.72].forEach((rad) => {
-        const ring = new THREE.Mesh(
-          new THREE.RingGeometry(rad - 0.007, rad + 0.007, 128),
-          new THREE.MeshBasicMaterial({
-            color: 0x223d61,
-            side: THREE.DoubleSide,
-            transparent: true,
-            opacity: 0.52
-          })
-        );
+        const ringGeo = new THREE.RingGeometry(rad - 0.007, rad + 0.007, 128);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: 0x223d61,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.52
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
         ring.rotation.x = Math.PI / 2;
         group.add(ring);
       });
@@ -812,295 +984,428 @@
         new THREE.Vector3(0, 0, -3.95), new THREE.Vector3(0, 0, 3.95)
       );
       const tickGeo = new THREE.BufferGeometry().setFromPoints(pts);
-      group.add(new THREE.LineSegments(tickGeo, new THREE.LineBasicMaterial({
-        color: 0x2b507a,
-        transparent: true,
-        opacity: 0.48
-      })));
+      const tickMat = new THREE.LineBasicMaterial({ color: 0x2b507a, transparent: true, opacity: 0.48 });
+      group.add(new THREE.LineSegments(tickGeo, tickMat));
       return group;
     }
     const astrolabeGroup = buildTorusAstrolabe();
-    manifoldGroup.add(astrolabeGroup);
+    masterGroup.add(astrolabeGroup);
 
     // =========================================================================
-    // 7. CUSTOM GLSL PRIME KNOT SHADER (GLASS / STICKY CANDY / 365nm / PEARL)
+    // 7. CUSTOM KNOT SHADER (GLASS / STICKY CANDY + BUBBLES / 365nm UV / PEARL)
     // =========================================================================
     const knotGroup = new THREE.Group();
-    knotGroup.rotation.x = Math.PI / 2;
-    manifoldGroup.add(knotGroup);
-
-    const TUBULAR_SEGMENTS = 1200;
-    const RADIAL_SEGMENTS = 14;
+    knotGroup.rotation.x = Math.PI / 2; // Coplanar alignment with equatorial torus
+    masterGroup.add(knotGroup);
 
     let currentP = 13;
     let currentQ = 17;
-    let tubeRadius = 0.032;
-    let currentPalette = "rainbow";
-    let currentFinish = "candy";
+    let tubeRadius = 0.036;
+    let currentPaletteKey = "rainbow";
+    let currentFinishKey = "candy";
     let autoOrbit = true;
-    let colorPhase = 0;
-    let simTime = 0;
+    let simTime = 0.0;
+    let colorPhase = 0.0;
 
-    let knotMesh = null;
-    let mineralHaloMesh = null;
+    let paletteTex = buildPaletteTexture(PALETTES[currentPaletteKey], false);
 
     const knotUniforms = {
+      uPaletteTex: { value: paletteTex },
+      uPhase: { value: 0.0 },
       uTime: { value: 0.0 },
-      uFinishMode: { value: FINISH_MODES.candy },
-      uP: { value: 13.0 },
-      uQ: { value: 17.0 },
-      uOriginPos: { value: new THREE.Vector3(2.5, 0, 0) },
-      uOriginColor: { value: new THREE.Color(0xffae00) }
+      uFinish: { value: FINISHES[currentFinishKey].code },
+      uBiphase: { value: 0.0 },
+      uP: { value: currentP },
+      uQ: { value: currentQ },
+      uKeyColorA: { value: new THREE.Color(PALETTES[currentPaletteKey].keyA) },
+      uKeyColorB: { value: new THREE.Color(PALETTES[currentPaletteKey].keyB) },
+      uOriginPos: { value: new THREE.Vector3(3.4, 0, 0) },
+      uOriginColor: { value: new THREE.Color(PALETTES[currentPaletteKey].origin) }
     };
 
-    const knotShaderMat = new THREE.ShaderMaterial({
-      uniforms: knotUniforms,
-      vertexColors: true,
-      vertexShader: `
-        varying vec3 vColor;
-        varying vec3 vWorldNormal;
-        varying vec3 vWorldPos;
-        varying vec2 vUv;
-        void main() {
-          vColor = color;
-          vUv = uv;
-          vec4 worldPos = modelMatrix * vec4(position, 1.0);
-          vWorldPos = worldPos.xyz;
-          vWorldNormal = normalize(mat3(modelMatrix) * normal);
-          gl_Position = projectionMatrix * viewMatrix * worldPos;
-        }
-      `,
-      fragmentShader: `
-        uniform float uTime;
-        uniform int uFinishMode;
-        uniform float uP;
-        uniform float uQ;
-        uniform vec3 uOriginPos;
-        uniform vec3 uOriginColor;
+    const knotVertexShader = `
+      varying vec2 vUv;
+      varying vec3 vWorldPos;
+      varying vec3 vWorldNormal;
+      varying vec3 vLocalPos;
 
-        varying vec3 vColor;
-        varying vec3 vWorldNormal;
-        varying vec3 vWorldPos;
-        varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        vLocalPos = position;
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vWorldPos = worldPos.xyz;
+        vWorldNormal = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
+      }
+    `;
 
-        // 3D hash for procedural trapped candy air bubbles (Worley cellular)
-        vec3 hash33(vec3 p) {
-          p = fract(p * vec3(0.1031, 0.1030, 0.0973));
-          p += dot(p, p.yxz + 33.33);
-          return fract((p.xxy + p.yxx) * p.zyx);
-        }
+    const knotFragmentShader = `
+      precision highp float;
 
-        float candyBubbles(vec3 p) {
-          vec3 i = floor(p);
-          vec3 f = fract(p);
-          float minDist = 1.0;
-          for (int x = -1; x <= 1; x++) {
-            for (int y = -1; y <= 1; y++) {
-              for (int z = -1; z <= 1; z++) {
-                vec3 neighbor = vec3(float(x), float(y), float(z));
-                vec3 pt = hash33(i + neighbor);
-                vec3 diff = neighbor + pt - f;
-                minDist = min(minDist, length(diff));
+      uniform sampler2D uPaletteTex;
+      uniform float uPhase;
+      uniform float uTime;
+      uniform int uFinish;
+      uniform float uBiphase;
+      uniform float uP;
+      uniform float uQ;
+      uniform vec3 uKeyColorA;
+      uniform vec3 uKeyColorB;
+      uniform vec3 uOriginPos;
+      uniform vec3 uOriginColor;
+
+      varying vec2 vUv;
+      varying vec3 vWorldPos;
+      varying vec3 vWorldNormal;
+      varying vec3 vLocalPos;
+
+      // Fast 3D hash for procedural trapped candy air bubbles
+      vec3 hash33(vec3 p) {
+        p = vec3(
+          dot(p, vec3(127.1, 311.7, 74.7)),
+          dot(p, vec3(269.5, 183.3, 246.1)),
+          dot(p, vec3(113.5, 271.9, 124.6))
+        );
+        return fract(sin(p) * 43758.5453123);
+      }
+
+      // Returns vec2(bubbleCoreMask, bubbleRimSpec) using 3D Worley spheres
+      vec2 candyBubbles(vec3 samplePos, float cavitationWeight) {
+        vec3 cell = floor(samplePos);
+        vec3 f = fract(samplePos);
+        float minDist = 10.0;
+        float chosenRad = 0.0;
+        vec3 closestVec = vec3(0.0);
+
+        for (int x = -1; x <= 1; x++) {
+          for (int y = -1; y <= 1; y++) {
+            for (int z = -1; z <= 1; z++) {
+              vec3 neighbor = vec3(float(x), float(y), float(z));
+              vec3 rnd = hash33(cell + neighbor);
+              // Keep ~55% of cells populated, modulated by prime cavitation nodes
+              if (rnd.z > 0.35 + 0.42 * cavitationWeight) continue;
+              vec3 center = neighbor + 0.18 + 0.64 * rnd;
+              vec3 diff = center - f;
+              float d = length(diff);
+              if (d < minDist) {
+                minDist = d;
+                chosenRad = 0.09 + 0.16 * fract(rnd.x * 19.7);
+                closestVec = diff;
               }
             }
           }
-          // Crisp spherical micro-pocket with bright refracted rim
-          float core = smoothstep(0.24, 0.08, minDist);
-          float rim = smoothstep(0.28, 0.19, minDist) - smoothstep(0.19, 0.10, minDist);
-          return core * 0.55 + rim * 1.15;
         }
 
-        // Thin-film interference palette shift: Delta = 2 n d cos(theta_t) + lambda/2
-        vec3 thinFilmPalette(float opd) {
-          return 0.5 + 0.5 * cos(6.28318 * (opd + vec3(0.0, 0.33, 0.67)));
+        if (chosenRad <= 0.0) return vec2(0.0);
+        float normD = minDist / chosenRad;
+        float core = 1.0 - smoothstep(0.68, 1.02, normD);
+        // Bright refracted crescent rim on one side of each tiny trapped bubble
+        float rim = smoothstep(0.52, 0.86, normD) * (1.0 - smoothstep(0.86, 1.05, normD));
+        float glint = max(0.0, dot(normalize(closestVec + 0.0001), normalize(vec3(0.5, 0.8, 0.4))));
+        return vec2(core, rim * (0.45 + 0.95 * glint));
+      }
+
+      vec3 sampleBaseColor() {
+        float theta = vUv.x * 6.2831853;
+        if (uBiphase > 0.5) {
+          // Exact Old-File Biphase Harmonic Interference + Golden Node Peaks
+          float phaseMix = 0.5 + 0.5 * sin(uP * theta + cos(uQ * theta) - uPhase * 6.2831853);
+          float nodePeak = pow(max(0.0, cos((uP + uQ) * 0.5 * theta)), 12.0);
+          vec3 col = mix(vec3(0.0, 1.0, 0.80), vec3(1.0, 0.0, 0.50), phaseMix);
+          col = mix(col, vec3(1.0, 0.84, 0.0), nodePeak * 0.48);
+          return col;
         }
+        return texture2D(uPaletteTex, vec2(fract(vUv.x + uPhase), 0.5)).rgb;
+      }
 
-        void main() {
-          vec3 N = normalize(vWorldNormal);
-          vec3 V = normalize(cameraPosition - vWorldPos);
-          float NdotV = clamp(dot(N, V), 0.0, 1.0);
-          float fresnel = pow(1.0 - NdotV, 2.6);
+      void main() {
+        vec3 N = normalize(vWorldNormal);
+        vec3 V = normalize(cameraPosition - vWorldPos);
+        float NdotV = clamp(abs(dot(N, V)), 0.0, 1.0);
+        float fresnel = pow(1.0 - NdotV, 2.6);
 
-          // Studio lights
-          vec3 L1 = normalize(vec3(4.0, 5.5, 4.5) - vWorldPos);
-          vec3 L2 = normalize(vec3(-4.5, -3.5, -4.0) - vWorldPos);
-          vec3 L3 = normalize(uOriginPos - vWorldPos);
+        vec3 baseCol = sampleBaseColor();
 
+        // Sculpted Observatory light rig (no flat white washout)
+        vec3 L1 = normalize(vec3(4.0, 5.5, 4.5) - vWorldPos);
+        vec3 L2 = normalize(vec3(-4.5, -4.5, -4.0) - vWorldPos);
+        vec3 L3 = normalize(uOriginPos - vWorldPos);
+        float dOrigin = length(uOriginPos - vWorldPos);
+        float attenOrigin = 1.0 / (1.0 + 0.22 * dOrigin * dOrigin);
+
+        vec3 H1 = normalize(L1 + V);
+        vec3 H2 = normalize(L2 + V);
+        vec3 H3 = normalize(L3 + V);
+
+        vec3 finalCol = baseCol;
+
+        if (uFinish == 0) {
+          // -----------------------------------------------------------------
+          // FINISH 0: CLASSIC OBSERVATORY GLASS (Old-File Rich Metallic Depth)
+          // -----------------------------------------------------------------
           float diff1 = max(dot(N, L1), 0.0);
           float diff2 = max(dot(N, L2), 0.0);
-          float wrap1 = clamp((dot(N, L1) + 0.55) / 1.55, 0.0, 1.0);
+          float diff3 = max(dot(N, L3), 0.0) * attenOrigin;
 
-          vec3 H1 = normalize(L1 + V);
-          vec3 H2 = normalize(L2 + V);
-          float specSharp = pow(max(dot(N, H1), 0.0), 96.0);
-          float specBroad = pow(max(dot(N, H1), 0.0), 22.0);
-          float specBack  = pow(max(dot(N, H2), 0.0), 36.0);
+          float spec1 = pow(max(dot(N, H1), 0.0), 48.0);
+          float spec2 = pow(max(dot(N, H2), 0.0), 36.0);
+          float spec3 = pow(max(dot(N, H3), 0.0), 40.0) * attenOrigin;
 
-          float distOrigin = length(uOriginPos - vWorldPos);
-          float originGlow = exp(-distOrigin * 1.35) * 0.55;
+          vec3 ambient = baseCol * 0.24 + vec3(0.02, 0.04, 0.07);
+          vec3 diffuse = baseCol * (0.58 * diff1 + 0.36 * diff2) + baseCol * uOriginColor * (1.25 * diff3);
+          vec3 specular = (uKeyColorA * 0.72 + vec3(0.45)) * spec1
+                        + (uKeyColorB * 0.65) * spec2
+                        + uOriginColor * (1.35 * spec3);
+          vec3 rim = mix(baseCol, uKeyColorA, 0.32) * fresnel * 0.82;
 
-          vec3 finalCol = vColor;
+          finalCol = ambient + diffuse + specular + rim;
 
-          if (uFinishMode == 0) {
-            // 0: CLASSIC OBSERVATORY GLASS (rich metallic sheen, dark core, crisp specular)
-            vec3 base = vColor * (0.24 + 0.68 * diff1 + 0.30 * diff2);
-            vec3 metallicSpec = mix(vColor, vec3(1.0), 0.65) * (specBroad * 0.65 + specSharp * 0.85);
-            vec3 rim = vColor * fresnel * 0.95;
-            finalCol = base + metallicSpec + rim + uOriginColor * originGlow;
-          } else if (uFinishMode == 1) {
-            // 1: STICKY CANDY + TRAPPED AIR BUBBLES (pulled sugar, subsurface wrap, prime cavitation)
-            vec3 deepCore = pow(max(vColor, vec3(0.001)), vec3(1.35)) * (0.35 + 0.72 * wrap1);
-            vec3 gummyRim = mix(vColor, vec3(1.0), 0.28) * pow(1.0 - NdotV, 2.0) * 1.15;
-            vec3 wetClearcoat = vec3(1.0) * (specSharp * 1.25 + specBack * 0.35);
+        } else if (uFinish == 1) {
+          // -----------------------------------------------------------------
+          // FINISH 1: STICKY CANDY + TRAPPED AIR BUBBLES (Pulled Venetian Glass)
+          // -----------------------------------------------------------------
+          // Subsurface wrap lighting keeps syrupy cores juicy instead of muddy black
+          float wrap1 = clamp((dot(N, L1) + 0.58) / 1.58, 0.0, 1.0);
+          float wrap2 = clamp((dot(N, L2) + 0.55) / 1.55, 0.0, 1.0);
+          float wrap3 = clamp((dot(N, L3) + 0.45) / 1.45, 0.0, 1.0) * attenOrigin;
 
-            // Prime-harmonic cavitation pockets along the knot
-            float theta = vUv.x * 6.28318;
-            float primeNode = 0.45 + 0.55 * abs(sin(uP * theta) * cos(uQ * theta));
-            vec3 bubbleCoord = vWorldPos * 14.0 + vec3(0.0, 0.0, uTime * 0.08);
-            float bubbles = candyBubbles(bubbleCoord) * primeNode;
-            vec3 bubbleHighlight = mix(vColor * 1.4, vec3(1.0), 0.72) * bubbles * (0.45 + 0.55 * NdotV);
+          // Deep syrupy center vs luminous translucent edge
+          vec3 deepSyrup = pow(max(baseCol, vec3(0.001)), vec3(1.38)) * 0.78;
+          vec3 gummyEdge = mix(baseCol, vec3(1.0), 0.16) * (0.45 + 1.05 * pow(1.0 - NdotV, 1.85));
 
-            finalCol = deepCore + gummyRim + wetClearcoat + bubbleHighlight + uOriginColor * originGlow * 0.7;
-          } else if (uFinishMode == 2) {
-            // 2: 365nm MINERAL EDGE-BLEED (UV fluorescence, glowing crystal rims)
-            vec3 uvCore = vColor * (0.68 + 0.45 * wrap1);
-            vec3 edgeBleed = vColor * pow(1.0 - NdotV, 1.8) * 1.85;
-            vec3 crystalSpec = mix(vColor, vec3(1.0), 0.5) * specSharp * 0.6;
-            finalCol = uvCore + edgeBleed + crystalSpec + uOriginColor * originGlow * 0.5;
-          } else {
-            // 3: SUBTLE IRIDESCENT PEARL (thin-film interference over palette)
-            float opd = 2.0 * 1.38 * 0.65 * NdotV + 0.25 + vUv.x * 0.4;
-            vec3 film = thinFilmPalette(opd);
-            vec3 base = vColor * (0.32 + 0.62 * wrap1);
-            vec3 pearlShift = mix(vColor, film, 0.42) * fresnel * 1.25;
-            vec3 sheen = mix(film, vec3(1.0), 0.55) * (specBroad * 0.5 + specSharp * 0.9);
-            finalCol = base + pearlShift + sheen + uOriginColor * originGlow * 0.6;
-          }
+          // Procedural 3D air bubbles with refractive parallax offset inside the candy
+          float theta = vUv.x * 6.2831853;
+          float cavWave = 0.5 + 0.5 * sin(uP * theta) * cos(uQ * theta);
+          vec3 refrView = refract(-V, N, 1.0 / 1.46);
+          vec3 bubbleCoord = (vLocalPos + refrView * 0.045) * 19.5;
+          vec2 bub = candyBubbles(bubbleCoord, cavWave);
 
-          gl_FragColor = vec4(finalCol, 1.0);
+          // Tiny secondary micro-impurities
+          vec2 microBub = candyBubbles((vLocalPos + refrView * 0.025) * 34.0 + vec3(7.3), cavWave);
+
+          float bubbleCore = clamp(bub.x * 0.85 + microBub.x * 0.45, 0.0, 1.0);
+          float bubbleRim  = clamp(bub.y * 1.15 + microBub.y * 0.75, 0.0, 1.4);
+
+          // Wet glazed clearcoat highlight
+          float wetSpec1 = pow(max(dot(N, H1), 0.0), 110.0);
+          float wetSpec2 = pow(max(dot(N, H2), 0.0), 72.0);
+          float wetSpec3 = pow(max(dot(N, H3), 0.0), 85.0) * attenOrigin;
+
+          // Subsurface back-transmission glow
+          float sss = pow(clamp(dot(-L1, V), 0.0, 1.0), 3.0) * 0.35 + (1.0 - NdotV) * 0.25;
+
+          vec3 body = mix(deepSyrup, baseCol, 0.42 + 0.45 * wrap1 + 0.28 * wrap2)
+                    + baseCol * sss * 0.55
+                    + baseCol * uOriginColor * (0.95 * wrap3);
+
+          // Bubbles brighten slightly inside the translucent sugar & catch crisp white-tinted rims
+          body = mix(body, mix(baseCol, vec3(1.0), 0.52), bubbleCore * 0.34);
+          body += mix(baseCol, vec3(1.0), 0.78) * bubbleRim * 0.72;
+
+          vec3 clearcoat = vec3(1.0, 0.99, 1.0) * (1.15 * wetSpec1 + 0.45 * wetSpec2)
+                         + uOriginColor * (1.10 * wetSpec3);
+
+          finalCol = body + gummyEdge * 0.55 + clearcoat;
+
+        } else if (uFinish == 2) {
+          // -----------------------------------------------------------------
+          // FINISH 2: 365nm MINERAL GLOW (Internal UV Fluorescence + Edge-Bleed)
+          // -----------------------------------------------------------------
+          // Self-illuminated mineral emission (no external white lamp washout)
+          float facetNoise = 0.5 + 0.5 * sin(vLocalPos.x * 26.0 + vLocalPos.y * 19.0)
+                                 * cos(vLocalPos.z * 23.0 - vUv.y * 18.85);
+          float crystalFacet = mix(0.84, 1.16, smoothstep(0.25, 0.78, facetNoise));
+
+          // Hot luminous core + intense glowing UV rim that feeds into outer bloom tube
+          float coreBoost = 0.85 + 0.35 * NdotV;
+          float rimBleed = pow(1.0 - NdotV, 1.7) * 1.15;
+          float specCryst = pow(max(dot(N, H1), 0.0), 64.0) * 0.42;
+          float originExcite = attenOrigin * 0.85;
+
+          finalCol = baseCol * (coreBoost * crystalFacet + rimBleed)
+                   + mix(baseCol, vec3(1.0), 0.55) * (specCryst + pow(rimBleed, 2.0) * 0.22)
+                   + uOriginColor * originExcite * 0.55;
+
+        } else {
+          // -----------------------------------------------------------------
+          // FINISH 3: SUBTLE IRIDESCENT PEARL (Thin-Film Interference)
+          // Optical path difference: Delta = 2 * n * d * cos(theta_t) + lambda/2
+          // -----------------------------------------------------------------
+          float nFilm = 1.38;
+          float dFilm = 0.62 + 0.14 * sin(vUv.x * 12.566 + uTime * 0.4);
+          float opd = 2.0 * nFilm * dFilm * NdotV + 0.5;
+          vec3 thinFilm = 0.5 + 0.5 * cos(6.2831853 * (opd + vec3(0.0, 0.33, 0.67)));
+
+          float wrap1 = clamp((dot(N, L1) + 0.45) / 1.45, 0.0, 1.0);
+          float wrap2 = clamp((dot(N, L2) + 0.45) / 1.45, 0.0, 1.0);
+          float spec1 = pow(max(dot(N, H1), 0.0), 82.0);
+          float spec2 = pow(max(dot(N, H2), 0.0), 54.0);
+
+          vec3 pearlBody = mix(baseCol, thinFilm, 0.26 + 0.34 * fresnel);
+          vec3 shaded = pearlBody * (0.34 + 0.58 * wrap1 + 0.32 * wrap2)
+                      + pearlBody * uOriginColor * (0.85 * attenOrigin);
+          vec3 sheen = mix(vec3(1.0), thinFilm, 0.55) * (0.95 * spec1 + 0.45 * spec2 + fresnel * 0.72);
+
+          finalCol = shaded + sheen;
         }
-      `
+
+        gl_FragColor = vec4(finalCol, 1.0);
+      }
+    `;
+
+    const knotMat = new THREE.ShaderMaterial({
+      uniforms: knotUniforms,
+      vertexShader: knotVertexShader,
+      fragmentShader: knotFragmentShader
     });
 
-    // Additive outer bloom shell (active during 365nm Mineral Edge-Bleed)
-    const mineralHaloMat = new THREE.ShaderMaterial({
-      vertexColors: true,
+    // Outer Additive Glow Halo Tube (powers the 365nm Mineral Edge-Bleed + subtle bloom)
+    const haloUniforms = {
+      uPaletteTex: { value: paletteTex },
+      uPhase: { value: 0.0 },
+      uBiphase: { value: 0.0 },
+      uP: { value: currentP },
+      uQ: { value: currentQ },
+      uOpacity: { value: FINISHES[currentFinishKey].haloOpacity }
+    };
+
+    const haloMat = new THREE.ShaderMaterial({
+      uniforms: haloUniforms,
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      side: THREE.BackSide,
+      side: THREE.FrontSide,
       vertexShader: `
-        varying vec3 vColor;
-        varying vec3 vWorldNormal;
+        varying vec2 vUv;
         varying vec3 vWorldPos;
+        varying vec3 vWorldNormal;
         void main() {
-          vColor = color;
-          vec4 worldPos = modelMatrix * vec4(position, 1.0);
-          vWorldPos = worldPos.xyz;
+          vUv = uv;
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
           vWorldNormal = normalize(mat3(modelMatrix) * normal);
-          gl_Position = projectionMatrix * viewMatrix * worldPos;
+          gl_Position = projectionMatrix * viewMatrix * wp;
         }
       `,
       fragmentShader: `
-        varying vec3 vColor;
-        varying vec3 vWorldNormal;
+        precision highp float;
+        uniform sampler2D uPaletteTex;
+        uniform float uPhase;
+        uniform float uBiphase;
+        uniform float uP;
+        uniform float uQ;
+        uniform float uOpacity;
+        varying vec2 vUv;
         varying vec3 vWorldPos;
+        varying vec3 vWorldNormal;
+
         void main() {
           vec3 N = normalize(vWorldNormal);
           vec3 V = normalize(cameraPosition - vWorldPos);
-          float rim = pow(clamp(abs(dot(N, V)), 0.0, 1.0), 2.2);
-          gl_FragColor = vec4(vColor * 1.35, rim * 0.34);
+          // Soft center-weighted Gaussian-like glow that fades smoothly to 0 at silhouette edge
+          float ndotv = clamp(abs(dot(N, V)), 0.0, 1.0);
+          float glowFalloff = pow(ndotv, 2.25);
+
+          vec3 col;
+          if (uBiphase > 0.5) {
+            float theta = vUv.x * 6.2831853;
+            float phaseMix = 0.5 + 0.5 * sin(uP * theta + cos(uQ * theta) - uPhase * 6.2831853);
+            col = mix(vec3(0.0, 1.0, 0.80), vec3(1.0, 0.0, 0.50), phaseMix);
+          } else {
+            col = texture2D(uPaletteTex, vec2(fract(vUv.x + uPhase), 0.5)).rgb;
+          }
+
+          gl_FragColor = vec4(col * 1.15, glowFalloff * uOpacity);
         }
       `
     });
 
-    function applyBleedColors(geo, phaseShift) {
-      const pal = PALETTES[currentPalette];
-      const stops = pal.stops.map((hex) => new THREE.Color(hex));
-      const nStops = stops.length;
-      const posAttr = geo.attributes.position;
-      let colAttr = geo.attributes.color;
-
-      if (!colAttr) {
-        colAttr = new THREE.BufferAttribute(new Float32Array(posAttr.count * 3), 3);
-        geo.setAttribute("color", colAttr);
-      }
-
-      const c = new THREE.Color();
-      const ringSize = RADIAL_SEGMENTS + 1;
-
-      for (let i = 0; i <= TUBULAR_SEGMENTS; i++) {
-        const u = ((i / TUBULAR_SEGMENTS) + phaseShift) % 1.0;
-        const scaled = u * nStops;
-        const idx0 = Math.floor(scaled) % nStops;
-        const idx1 = (idx0 + 1) % nStops;
-        let frac = scaled - Math.floor(scaled);
-
-        // Crisp fluorescent mineral veins for Mineral Glow
-        if (pal.sharpDomains) {
-          frac = THREE.MathUtils.smoothstep(frac, 0.32, 0.68);
-        }
-
-        c.lerpColors(stops[idx0], stops[idx1], frac);
-
-        for (let j = 0; j < ringSize; j++) {
-          const vIdx = i * ringSize + j;
-          colAttr.setXYZ(vIdx, c.r, c.g, c.b);
-        }
-      }
-      colAttr.needsUpdate = true;
-    }
+    const TUBULAR_SEGMENTS = 1400;
+    const RADIAL_SEGMENTS = 16;
+    let knotMesh = null;
+    let haloMesh = null;
 
     function buildKnotGeometry() {
       if (knotMesh) {
         knotGroup.remove(knotMesh);
         knotMesh.geometry.dispose();
       }
-      if (mineralHaloMesh) {
-        knotGroup.remove(mineralHaloMesh);
-        mineralHaloMesh.geometry.dispose();
+      if (haloMesh) {
+        knotGroup.remove(haloMesh);
+        haloMesh.geometry.dispose();
       }
 
-      const knotCurve = new PrimeTorusKnotCurve(currentP, currentQ, R_major, r_minor - 0.02);
-      const tubeGeo = new THREE.TubeGeometry(knotCurve, TUBULAR_SEGMENTS, tubeRadius, RADIAL_SEGMENTS, true);
-      applyBleedColors(tubeGeo, colorPhase);
-
-      knotMesh = new THREE.Mesh(tubeGeo, knotShaderMat);
+      const curve = new PrimeTorusKnotCurve(currentP, currentQ, R_major, r_minor - 0.02);
+      const tubeGeo = new THREE.TubeGeometry(curve, TUBULAR_SEGMENTS, tubeRadius, RADIAL_SEGMENTS, true);
+      knotMesh = new THREE.Mesh(tubeGeo, knotMat);
       knotGroup.add(knotMesh);
 
-      const haloGeo = new THREE.TubeGeometry(knotCurve, TUBULAR_SEGMENTS, tubeRadius * 1.95, RADIAL_SEGMENTS, true);
-      applyBleedColors(haloGeo, colorPhase);
-      mineralHaloMesh = new THREE.Mesh(haloGeo, mineralHaloMat);
-      mineralHaloMesh.visible = currentFinish === "mineral";
-      knotGroup.add(mineralHaloMesh);
+      const finishCfg = FINISHES[currentFinishKey];
+      const haloGeo = new THREE.TubeGeometry(curve, 900, tubeRadius * finishCfg.haloScale, 10, true);
+      haloMesh = new THREE.Mesh(haloGeo, haloMat);
+      knotGroup.add(haloMesh);
     }
 
     // =========================================================================
-    // 8. PHASE-ORIGIN SINGULARITY + HALO + 36-SEGMENT COMET TRAIL
+    // 8. PHASE-ORIGIN SINGULARITY + RADIAL GLOW HALO + 36-SEGMENT COMET TRAIL
     // =========================================================================
-    const originMat = new THREE.MeshBasicMaterial({ color: 0xffae00 });
-    const originMarker = new THREE.Mesh(new THREE.SphereGeometry(0.10, 24, 24), originMat);
+    function createGlowTexture(hexInt) {
+      const hexStr = "#" + hexInt.toString(16).padStart(6, "0");
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext("2d");
+      const grad = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+      grad.addColorStop(0.0, "#FFFFFF");
+      grad.addColorStop(0.24, hexStr);
+      grad.addColorStop(0.62, hexStr + "55");
+      grad.addColorStop(1.0, "rgba(5, 5, 10, 0.0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const originGeo = new THREE.SphereGeometry(0.095, 24, 24);
+    const originMat = new THREE.MeshBasicMaterial({ color: PALETTES[currentPaletteKey].origin });
+    const originMarker = new THREE.Mesh(originGeo, originMat);
 
     const originHaloMat = new THREE.SpriteMaterial({
-      map: createGlowTexture("#FFAE00"),
+      map: createGlowTexture(PALETTES[currentPaletteKey].origin),
       blending: THREE.AdditiveBlending,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.92,
       depthWrite: false
     });
     const originHalo = new THREE.Sprite(originHaloMat);
-    originHalo.scale.set(0.85, 0.85, 1.0);
+    originHalo.scale.set(0.82, 0.82, 1.0);
     originMarker.add(originHalo);
     knotGroup.add(originMarker);
 
-    const TRAIL_LEN = 36;
+    const TRAIL_LEN = 38;
     const trailPoints = Array.from({ length: TRAIL_LEN }, () => new THREE.Vector3());
     const trailPositions = new Float32Array(TRAIL_LEN * 3);
     const trailColors = new Float32Array(TRAIL_LEN * 3);
 
+    function updateTrailColors(originHex, bgHex) {
+      const head = new THREE.Color(originHex);
+      const tail = new THREE.Color(bgHex);
+      for (let s = 0; s < TRAIL_LEN; s++) {
+        const fade = Math.pow(1.0 - s / (TRAIL_LEN - 1), 1.65);
+        const c = tail.clone().lerp(head, fade);
+        trailColors[s * 3 + 0] = c.r;
+        trailColors[s * 3 + 1] = c.g;
+        trailColors[s * 3 + 2] = c.b;
+      }
+      if (trailGeo.attributes.color) {
+        trailGeo.attributes.color.needsUpdate = true;
+      }
+    }
+
     const trailGeo = new THREE.BufferGeometry();
     trailGeo.setAttribute("position", new THREE.BufferAttribute(trailPositions, 3));
     trailGeo.setAttribute("color", new THREE.BufferAttribute(trailColors, 3));
+    updateTrailColors(PALETTES[currentPaletteKey].origin, PALETTES[currentPaletteKey].bg);
+
     const trailLine = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({
       vertexColors: true,
       transparent: true,
@@ -1109,69 +1414,73 @@
     }));
     knotGroup.add(trailLine);
 
-    function updateTrailColor(hex) {
-      const base = new THREE.Color(hex);
-      const voidCol = new THREE.Color(0x05050a);
-      for (let s = 0; s < TRAIL_LEN; s++) {
-        const fade = Math.pow(1.0 - s / (TRAIL_LEN - 1), 1.6);
-        const c = voidCol.clone().lerp(base, fade);
-        trailColors[s * 3] = c.r;
-        trailColors[s * 3 + 1] = c.g;
-        trailColors[s * 3 + 2] = c.b;
-      }
-      trailGeo.attributes.color.needsUpdate = true;
-    }
-
     function resetOriginTrail(uNow) {
       const curve = new PrimeTorusKnotCurve(currentP, currentQ, R_major, r_minor - 0.02);
       const pt = curve.getPoint(uNow % 1);
       for (let s = 0; s < TRAIL_LEN; s++) {
         trailPoints[s].copy(pt);
-        trailPositions[s * 3] = pt.x;
+        trailPositions[s * 3 + 0] = pt.x;
         trailPositions[s * 3 + 1] = pt.y;
         trailPositions[s * 3 + 2] = pt.z;
       }
       trailGeo.attributes.position.needsUpdate = true;
     }
 
-    function applyPalette(name) {
-      currentPalette = name;
-      const pal = PALETTES[name];
-      scene.background.setHex(pal.bg);
-      scene.fog.color.setHex(pal.bg);
-
-      originMat.color.setHex(pal.origin);
-      knotUniforms.uOriginColor.value.setHex(pal.origin);
-      originHaloMat.map.dispose();
-      originHaloMat.map = createGlowTexture("#" + pal.origin.toString(16).padStart(6, "0"));
-      originHaloMat.needsUpdate = true;
-      updateTrailColor(pal.origin);
-
-      torusGlassUniforms.uColorA.value.setHex(pal.rimA);
-      torusGlassUniforms.uColorB.value.setHex(pal.rimB);
-      starUniforms.uTint.value.setHex(pal.starTint);
-
-      if (knotMesh) applyBleedColors(knotMesh.geometry, colorPhase);
-      if (mineralHaloMesh) applyBleedColors(mineralHaloMesh.geometry, colorPhase);
-    }
-
-    function applyFinish(finish) {
-      currentFinish = finish;
-      knotUniforms.uFinishMode.value = FINISH_MODES[finish];
-      if (mineralHaloMesh) {
-        mineralHaloMesh.visible = finish === "mineral";
-      }
-    }
-
     buildKnotGeometry();
-    applyPalette(currentPalette);
     resetOriginTrail(0);
 
     // =========================================================================
-    // 9. WEB AUDIO API SYNTHESIZER (65.41 Hz C2 ANCHOR)
+    // 9. PALETTE & SURFACE FINISH SYNCHRONIZATION
+    // =========================================================================
+    function syncVisualState(rebuildHaloScale = false) {
+      const pal = PALETTES[currentPaletteKey];
+      const fin = FINISHES[currentFinishKey];
+
+      scene.background.setHex(pal.bg);
+      scene.fog.color.setHex(pal.bg);
+      renderer.toneMappingExposure = fin.exposure;
+
+      const sharpBands = (currentFinishKey === "mineral");
+      const newTex = buildPaletteTexture(pal, sharpBands);
+      if (paletteTex) paletteTex.dispose();
+      paletteTex = newTex;
+
+      knotUniforms.uPaletteTex.value = paletteTex;
+      knotUniforms.uFinish.value = fin.code;
+      knotUniforms.uBiphase.value = pal.biphaseMode ? 1.0 : 0.0;
+      knotUniforms.uKeyColorA.value.setHex(pal.keyA);
+      knotUniforms.uKeyColorB.value.setHex(pal.keyB);
+      knotUniforms.uOriginColor.value.setHex(pal.origin);
+
+      haloUniforms.uPaletteTex.value = paletteTex;
+      haloUniforms.uBiphase.value = pal.biphaseMode ? 1.0 : 0.0;
+      const mineralBoost = (currentPaletteKey === "mineral" && currentFinishKey !== "mineral") ? 0.14 : 0.0;
+      haloUniforms.uOpacity.value = Math.min(0.85, fin.haloOpacity + mineralBoost);
+
+      torusGlassUniforms.uColorA.value.setHex(pal.shellA);
+      torusGlassUniforms.uColorB.value.setHex(pal.shellB);
+
+      starUniforms.uTintA.value.setHex(pal.shellA);
+      starUniforms.uTintB.value.setHex(pal.shellB);
+
+      originMat.color.setHex(pal.origin);
+      if (originHaloMat.map) originHaloMat.map.dispose();
+      originHaloMat.map = createGlowTexture(pal.origin);
+      originHaloMat.needsUpdate = true;
+      updateTrailColors(pal.origin, pal.bg);
+
+      if (rebuildHaloScale) {
+        buildKnotGeometry();
+      }
+    }
+
+    // =========================================================================
+    // 10. WEB AUDIO API SYNTHESIZER (C2 65.41 Hz Fundamental Anchor)
     // =========================================================================
     let audioCtx = null;
-    let oscP = null, oscQ = null, gainNode = null;
+    let oscP = null;
+    let oscQ = null;
+    let gainNode = null;
     let isAudioPlaying = false;
     const baseFreq = 65.41;
 
@@ -1180,6 +1489,7 @@
       const freqQ = baseFreq * (currentQ / 17);
       document.getElementById("tele-freq-p").textContent = `${freqP.toFixed(1)} Hz`;
       document.getElementById("tele-freq-q").textContent = `${freqQ.toFixed(1)} Hz`;
+
       if (!audioCtx) return;
       oscP.frequency.setTargetAtTime(freqP, audioCtx.currentTime, 0.05);
       oscQ.frequency.setTargetAtTime(freqQ, audioCtx.currentTime, 0.05);
@@ -1188,15 +1498,18 @@
     function initAudio() {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       gainNode = audioCtx.createGain();
-      gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gainNode.gain.setValueAtTime(0.075, audioCtx.currentTime);
+
       oscP = audioCtx.createOscillator();
       oscQ = audioCtx.createOscillator();
       oscP.type = "sawtooth";
       oscQ.type = "sine";
+
       updateAudioFrequencies();
       oscP.connect(gainNode);
       oscQ.connect(gainNode);
       gainNode.connect(audioCtx.destination);
+
       oscP.start();
       oscQ.start();
       isAudioPlaying = true;
@@ -1206,23 +1519,23 @@
     btnAudio.addEventListener("click", () => {
       if (!audioCtx) {
         initAudio();
-        btnAudio.textContent = "🔇 MUTE AUDIO SYNTHESIZER";
+        btnAudio.textContent = "Mute Audio Synthesizer";
         btnAudio.classList.add("active");
       } else if (isAudioPlaying) {
         audioCtx.suspend();
         isAudioPlaying = false;
-        btnAudio.textContent = "🔊 INITIALIZE AUDIO SYNTHESIZER";
+        btnAudio.textContent = "Resume Audio Synthesizer";
         btnAudio.classList.remove("active");
       } else {
         audioCtx.resume();
         isAudioPlaying = true;
-        btnAudio.textContent = "🔇 MUTE AUDIO SYNTHESIZER";
+        btnAudio.textContent = "Mute Audio Synthesizer";
         btnAudio.classList.add("active");
       }
     });
 
     // =========================================================================
-    // 10. UI CONTROLS, TOGGLES, 4K PNG & 5s LOOP EXPORT
+    // 11. UI WIRING, HOTKEYS, 4K PNG & 5s LOOP CAPTURE
     // =========================================================================
     function gcd(a, b) {
       return b === 0 ? a : gcd(b, a % b);
@@ -1234,10 +1547,10 @@
     const sliderTube = document.getElementById("slider-tube");
     const paletteSelect = document.getElementById("palette-select");
     const finishSelect = document.getElementById("finish-select");
+    const starsSelect = document.getElementById("stars-select");
 
     const btnShell = document.getElementById("btn-shell");
-    const btnReticle = document.getElementById("btn-reticle");
-    const btnStars = document.getElementById("btn-stars");
+    const btnAstrolabe = document.getElementById("btn-astrolabe");
     const btnOrbit = document.getElementById("btn-orbit");
     const btnReset = document.getElementById("btn-reset");
     const btn4K = document.getElementById("btn-4k");
@@ -1255,12 +1568,14 @@
       currentQ = parseInt(sliderQ.value, 10);
       tubeRadius = parseFloat(sliderTube.value);
 
-      knotUniforms.uP.value = currentP;
-      knotUniforms.uQ.value = currentQ;
-
       valP.textContent = currentP;
       valQ.textContent = currentQ;
       valTube.textContent = tubeRadius.toFixed(3);
+
+      knotUniforms.uP.value = currentP;
+      knotUniforms.uQ.value = currentQ;
+      haloUniforms.uP.value = currentP;
+      haloUniforms.uQ.value = currentQ;
 
       const isCoprime = gcd(currentP, currentQ) === 1;
       torusGlassUniforms.uCoprime.value = isCoprime ? 1.0 : 0.0;
@@ -1272,8 +1587,8 @@
         teleCoprime.style.color = "#00FF88";
       } else {
         teleCoprime.textContent = "STATE: RESONANT COLLAPSE (DEGENERATE)";
-        teleCoprime.style.borderColor = "#FF0080";
-        teleCoprime.style.color = "#FF0080";
+        teleCoprime.style.borderColor = "#FF007F";
+        teleCoprime.style.color = "#FF007F";
       }
 
       buildKnotGeometry();
@@ -1287,35 +1602,45 @@
     sliderSpeed.addEventListener("input", () => {
       valSpeed.textContent = parseFloat(sliderSpeed.value).toFixed(1);
     });
-    paletteSelect.addEventListener("change", (e) => applyPalette(e.target.value));
-    finishSelect.addEventListener("change", (e) => applyFinish(e.target.value));
+
+    paletteSelect.addEventListener("change", (e) => {
+      currentPaletteKey = e.target.value;
+      syncVisualState(false);
+    });
+
+    finishSelect.addEventListener("change", (e) => {
+      currentFinishKey = e.target.value;
+      syncVisualState(true);
+    });
+
+    starsSelect.addEventListener("change", (e) => {
+      const mode = e.target.value;
+      if (mode === "off") {
+        starfield.visible = false;
+      } else if (mode === "subtle") {
+        starfield.visible = true;
+        starUniforms.uIntensity.value = 0.72;
+      } else {
+        starfield.visible = true;
+        starUniforms.uIntensity.value = 1.45;
+      }
+    });
+
+    function toggleShell() {
+      torusGlassMesh.visible = !torusGlassMesh.visible;
+      btnShell.classList.toggle("active", torusGlassMesh.visible);
+    }
+
+    function toggleAstrolabe() {
+      const next = !astrolabeGroup.visible;
+      astrolabeGroup.visible = next;
+      torusWireMesh.visible = next;
+      btnAstrolabe.classList.toggle("active", next);
+    }
 
     function toggleHUD() {
       hud.classList.toggle("hidden");
       updateLayoutOffset();
-    }
-
-    function toggleShell() {
-      const next = !torusGlassMesh.visible;
-      torusGlassMesh.visible = next;
-      torusWireMesh.visible = next;
-      btnShell.classList.toggle("active", next);
-    }
-
-    function toggleReticle() {
-      astrolabeGroup.visible = !astrolabeGroup.visible;
-      btnReticle.classList.toggle("active", astrolabeGroup.visible);
-    }
-
-    let starMode = 1; // 0 = Off, 1 = Subtle, 2 = Nebula
-    const STAR_LABELS = ["Stars: Off", "Stars: Subtle", "Stars: Nebula"];
-    const STAR_LEVELS = [0.0, 0.55, 1.15];
-    function cycleStars() {
-      starMode = (starMode + 1) % 3;
-      starUniforms.uIntensity.value = STAR_LEVELS[starMode];
-      starField.visible = starMode > 0;
-      btnStars.textContent = STAR_LABELS[starMode];
-      btnStars.classList.toggle("active", starMode > 0);
     }
 
     function toggleAutoOrbit() {
@@ -1324,15 +1649,14 @@
     }
 
     function resetView() {
-      camera.position.set(0, 4.3, 6.9);
+      camera.position.set(0, 4.35, 6.85);
       controls.target.set(0, 0, 0);
       controls.update();
     }
 
     toggleHudBtn.addEventListener("click", toggleHUD);
     btnShell.addEventListener("click", toggleShell);
-    btnReticle.addEventListener("click", toggleReticle);
-    btnStars.addEventListener("click", cycleStars);
+    btnAstrolabe.addEventListener("click", toggleAstrolabe);
     btnOrbit.addEventListener("click", toggleAutoOrbit);
     btnReset.addEventListener("click", resetView);
 
@@ -1340,22 +1664,24 @@
       const prevW = window.innerWidth;
       const prevH = window.innerHeight;
       const prevPR = renderer.getPixelRatio();
+      const prevX = masterGroup.position.x;
 
+      // Center manifold cleanly for HUD-free 4K print
+      masterGroup.position.x = 0.0;
       renderer.setPixelRatio(1);
       renderer.setSize(3840, 2160, false);
-      starUniforms.uPixelRatio.value = 1.6;
       camera.aspect = 3840 / 2160;
       camera.updateProjectionMatrix();
       renderer.render(scene, camera);
 
       const link = document.createElement("a");
-      link.download = `prime_torus_4k_${currentP}_${currentQ}_${currentPalette}_${currentFinish}.png`;
+      link.download = `prime_torus_4k_${currentP}_${currentQ}_${currentPaletteKey}_${currentFinishKey}.png`;
       link.href = renderer.domElement.toDataURL("image/png");
       link.click();
 
+      masterGroup.position.x = prevX;
       renderer.setPixelRatio(prevPR);
       renderer.setSize(prevW, prevH, false);
-      starUniforms.uPixelRatio.value = prevPR;
       camera.aspect = prevW / prevH;
       camera.updateProjectionMatrix();
     }
@@ -1369,12 +1695,8 @@
       hud.classList.add("hidden");
       updateLayoutOffset();
       toggleHudBtn.style.display = "none";
-      if (enginePill) {
-        enginePill.style.opacity = "0";
-        enginePill.style.pointerEvents = "none";
-      }
       statusPill.style.display = "block";
-      statusPill.textContent = "● RECORDING 5s LOOP...";
+      statusPill.textContent = "RECORDING 5s LOOP...";
 
       const stream = renderer.domElement.captureStream(30);
       const chunks = [];
@@ -1384,7 +1706,7 @@
       const recorder = new MediaRecorder(stream, { mimeType });
 
       recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunks.push(e.data);
+        if (e.data && e.data.size > 0) chunks.push(e.data);
       };
 
       recorder.onstop = () => {
@@ -1392,17 +1714,13 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `prime_torus_5s_${currentP}_${currentQ}_${currentPalette}_${currentFinish}.webm`;
+        a.download = `prime_torus_5s_${currentP}_${currentQ}_${currentPaletteKey}_${currentFinishKey}.webm`;
         a.click();
         URL.revokeObjectURL(url);
 
         if (!wasHidden) hud.classList.remove("hidden");
         updateLayoutOffset();
         toggleHudBtn.style.display = "block";
-        if (enginePill) {
-          enginePill.style.opacity = "1";
-          enginePill.style.pointerEvents = "auto";
-        }
         statusPill.style.display = "none";
         isRecording = false;
       };
@@ -1419,6 +1737,7 @@
       const k = e.key.toLowerCase();
       if (k === "h") toggleHUD();
       else if (k === "g") toggleShell();
+      else if (k === "a") toggleAstrolabe();
       else if (k === "c") toggleAutoOrbit();
       else if (k === "s") save4KPNG();
       else if (k === "r") record5sLoop();
@@ -1426,47 +1745,48 @@
     });
 
     // =========================================================================
-    // 11. ANIMATION LOOP
+    // 12. ANIMATION LOOP
     // =========================================================================
     const clock = new THREE.Clock();
-    const worldOriginTmp = new THREE.Vector3();
+    const originWorldPos = new THREE.Vector3();
 
     function animate() {
       requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
+
+      const rawDt = Math.min(clock.getDelta(), 0.05);
       const speed = parseFloat(sliderSpeed.value);
-      const step = dt * speed;
-      simTime += step;
+      const dt = rawDt * speed;
+
+      simTime += dt;
+      colorPhase = (colorPhase + dt * 0.045) % 1.0;
+
+      // Update uniforms
+      starUniforms.uTime.value += rawDt; // Starfield twinkles calmly even if knot pauses
+      starfield.rotation.y += rawDt * 0.008;
 
       torusGlassUniforms.uTime.value = simTime;
       knotUniforms.uTime.value = simTime;
-      starUniforms.uTime.value += dt; // Starfield twinkles even if torus velocity is 0
-
-      colorPhase = (colorPhase + step * 0.045) % 1.0;
-      if (knotMesh) applyBleedColors(knotMesh.geometry, colorPhase);
-      if (mineralHaloMesh && mineralHaloMesh.visible) {
-        applyBleedColors(mineralHaloMesh.geometry, colorPhase);
-      }
+      knotUniforms.uPhase.value = colorPhase;
+      haloUniforms.uPhase.value = colorPhase;
 
       if (autoOrbit) {
-        knotGroup.rotation.z += 0.14 * step;
-        torusWireMesh.rotation.z += 0.14 * step;
-        torusGlassMesh.rotation.z += 0.14 * step;
+        const spin = 0.14 * dt;
+        knotGroup.rotation.z += spin;
+        torusWireMesh.rotation.z += spin;
+        torusGlassMesh.rotation.z += spin;
       }
 
-      // Advance Phase-Origin Singularity + Comet Trail
-      const u = (simTime * 0.06) % 1.0;
+      // Advance phase-origin singularity + comet trail along exact (p, q) geodesic
+      const u = (simTime * 0.055) % 1.0;
       const curve = new PrimeTorusKnotCurve(currentP, currentQ, R_major, r_minor - 0.02);
       const pt = curve.getPoint(u);
       originMarker.position.copy(pt);
-
-      // Update world-space origin light position for knot shader
-      originMarker.getWorldPosition(worldOriginTmp);
-      knotUniforms.uOriginPos.value.copy(worldOriginTmp);
+      originMarker.getWorldPosition(originWorldPos);
+      knotUniforms.uOriginPos.value.copy(originWorldPos);
 
       for (let s = TRAIL_LEN - 1; s > 0; s--) {
         trailPoints[s].copy(trailPoints[s - 1]);
-        trailPositions[s * 3] = trailPoints[s].x;
+        trailPositions[s * 3 + 0] = trailPoints[s].x;
         trailPositions[s * 3 + 1] = trailPoints[s].y;
         trailPositions[s * 3 + 2] = trailPoints[s].z;
       }
@@ -1475,8 +1795,6 @@
       trailPositions[1] = pt.y;
       trailPositions[2] = pt.z;
       trailGeo.attributes.position.needsUpdate = true;
-
-      starField.rotation.y += dt * 0.006;
 
       controls.update();
       renderer.render(scene, camera);
@@ -1489,6 +1807,7 @@
       updateLayoutOffset();
     });
 
+    updateAudioFrequencies();
     animate();
   </script>
 </body>

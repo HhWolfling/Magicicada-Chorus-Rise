@@ -289,7 +289,7 @@
     #status-pill {
       display: none;
       position: fixed;
-      bottom: 64px;
+      bottom: 16px;
       right: 16px;
       z-index: 25;
       background: rgba(174, 75, 236, 0.92);
@@ -300,45 +300,112 @@
       box-shadow: 0 0 18px rgba(174, 75, 236, 0.55);
     }
 
-    /* Floating Engine Switcher Pill */
-    .engine-pill {
-      position: fixed;
-      bottom: 16px;
-      right: 16px;
-      z-index: 20;
+    /* In-HUD Observatory Engine Switcher (index.html card style — hides cleanly with [H]) */
+    .obs-nav {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    .obs-nav-title {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: var(--accent);
+      margin-bottom: 7px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 4px;
-      padding: 5px 6px;
-      background: var(--panel-bg);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.78);
-      transition: opacity 0.2s ease;
+      gap: 7px;
     }
 
-    .engine-pill a {
+    .obs-nav-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--ruby), var(--violet), transparent);
+      opacity: 0.65;
+    }
+
+    .obs-nav-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px;
+    }
+
+    .obs-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6.5px 9px;
+      background: rgba(13, 7, 24, 0.90);
+      border: 1px solid rgba(212, 0, 255, 0.30);
+      border-radius: 8px;
       text-decoration: none;
-      font-family: var(--mono);
-      font-size: 10.5px;
+      color: inherit;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .obs-card:hover {
+      transform: translateX(3px);
+      border-color: var(--ruby);
+      background: rgba(24, 10, 38, 0.96);
+      box-shadow: 0 4px 14px rgba(212, 0, 255, 0.22);
+    }
+
+    .obs-card.active {
+      border-color: var(--accent);
+      background: rgba(24, 12, 42, 0.96);
+      box-shadow: 0 0 12px rgba(212, 0, 255, 0.28);
+    }
+
+    .obs-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .obs-tag {
+      font-size: 8.5px;
+      letter-spacing: 0.05em;
       color: var(--dew);
-      padding: 5px 10px;
-      border-radius: 999px;
-      transition: all 0.18s ease;
+      opacity: 0.92;
+    }
+
+    .obs-card.active .obs-tag {
+      color: var(--accent);
+    }
+
+    .obs-name {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #ffffff;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .engine-pill a:hover {
-      color: #ffffff;
-      background: rgba(174, 75, 236, 0.24);
+    .obs-arrow {
+      font-size: 11px;
+      color: var(--accent);
+      transition: transform 0.16s ease, color 0.16s ease;
     }
 
-    .engine-pill a.active {
+    .obs-card:hover .obs-arrow {
+      transform: translateX(2px);
+      color: var(--ruby);
+    }
+
+    .obs-badge {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 2px 6px;
+      border-radius: 999px;
       color: #ffffff;
-      background: rgba(174, 75, 236, 0.36);
-      border: 1px solid var(--violet);
-      box-shadow: 0 0 12px rgba(174, 75, 236, 0.45);
+      background: var(--violet);
+      box-shadow: 0 0 8px var(--violet);
     }
 
     #error-box {
@@ -359,12 +426,6 @@
 
     @media (max-width: 900px) {
       #hud { top: 58px; }
-      .engine-pill {
-        left: 16px;
-        right: 16px;
-        justify-content: center;
-        border-radius: 14px;
-      }
     }
   </style>
 </head>
@@ -379,13 +440,6 @@
 
   <div id="status-pill"></div>
 
-  <nav class="engine-pill" id="enginePill" aria-label="Engine Switcher">
-    <a href="./index.html">Portal</a>
-    <a href="./prime_torus_webgl.html">T² Torus</a>
-    <a class="active" href="./octonionic_shader_webgl.html">8D Octonion</a>
-    <a href="./sri_meru_octonion_webgl.html">Sri Meru</a>
-    <a href="./kuramoto_sisterbrood_webgl.html">Kuramoto</a>
-  </nav>
 
   <div id="hud">
     <div class="hud-header">
@@ -482,6 +536,47 @@
     <div class="hint-bar">
       Drag: Orbit · Scroll: Zoom<br />
       [H] HUD · [E] ECO/HD · [C] Orbit · [M] Sub-Hum · [S] 4K · [R] 5s · [0] Reset
+    </div>
+
+    <div class="obs-nav" aria-label="Observatory Engines">
+      <div class="obs-nav-title">Observatory Engines</div>
+      <div class="obs-nav-grid">
+      <a class="obs-card" href="./index.html">
+        <span class="obs-meta">
+          <span class="obs-tag">00 // PORTAL</span>
+          <span class="obs-name">Observatory Home</span>
+        </span>
+        <span class="obs-arrow">&rarr;</span>
+      </a>
+      <a class="obs-card" href="./prime_torus_webgl.html">
+        <span class="obs-meta">
+          <span class="obs-tag">01 // T² TORUS</span>
+          <span class="obs-name">Prime Torus Manifold</span>
+        </span>
+        <span class="obs-arrow">&rarr;</span>
+      </a>
+      <a class="obs-card active" href="./octonionic_shader_webgl.html">
+        <span class="obs-meta">
+          <span class="obs-tag">02 // 8D OCTONION</span>
+          <span class="obs-name">Octonionic Fano Field</span>
+        </span>
+        <span class="obs-badge">LIVE</span>
+      </a>
+      <a class="obs-card" href="./sri_meru_octonion_webgl.html">
+        <span class="obs-meta">
+          <span class="obs-tag">03 // SRI MERU</span>
+          <span class="obs-name">Sri Meru × Octonion</span>
+        </span>
+        <span class="obs-arrow">&rarr;</span>
+      </a>
+      <a class="obs-card" href="./kuramoto_sisterbrood_webgl.html">
+        <span class="obs-meta">
+          <span class="obs-tag">04 // KURAMOTO</span>
+          <span class="obs-name">Stella Octangula</span>
+        </span>
+        <span class="obs-arrow">&rarr;</span>
+      </a>
+      </div>
     </div>
   </div>
 
@@ -850,7 +945,6 @@
                canvas.getContext("experimental-webgl", { preserveDrawingBuffer: true });
     const errorBox = document.getElementById("error-box");
     const statusPill = document.getElementById("status-pill");
-    const enginePill = document.getElementById("enginePill");
 
     function showError(msg) {
       errorBox.style.display = "block";
@@ -1261,10 +1355,6 @@
       const wasHidden = hud.classList.contains("hidden");
       hud.classList.add("hidden");
       document.querySelector(".top-controls").style.display = "none";
-      if (enginePill) {
-        enginePill.style.opacity = "0";
-        enginePill.style.pointerEvents = "none";
-      }
       statusPill.style.display = "block";
       statusPill.textContent = "RECORDING 5s LOOP...";
 
@@ -1291,10 +1381,6 @@
 
         if (!wasHidden) hud.classList.remove("hidden");
         document.querySelector(".top-controls").style.display = "flex";
-        if (enginePill) {
-          enginePill.style.opacity = "1";
-          enginePill.style.pointerEvents = "auto";
-        }
         statusPill.style.display = "none";
         isRecording = false;
       };
